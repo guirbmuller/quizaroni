@@ -184,9 +184,11 @@ const StudyHeader = ({
                         gap: '0.5rem',
                     }}
                 >
-                    <Tooltip title={t(audioEnabled ? 'header.audioOn' : 'header.audioOff')}>
+                    <Tooltip title={t('header.audio')}>
                         <IconButton
                             onClick={onToggleAudio}
+                            aria-label={t('header.audio')}
+                            aria-pressed={audioEnabled}
                             color={audioEnabled ? 'primary' : 'default'}
                         >
                             <VolumeUp />
