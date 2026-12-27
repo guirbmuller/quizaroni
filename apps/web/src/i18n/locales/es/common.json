@@ -594,7 +594,9 @@
         "totalCards": "Total de Tarjetas",
         "labelsCreated": "Etiquetas Creadas",
         "accountCreated": "Cuenta Creada",
-        "achievements": "Logros"
+        "achievements": "Logros",
+        "jsonSettingsAccessibleLabel": "Editor JSON de configuración",
+        "jsonSettingsEscapeHint": "Pulsa Escape y luego Tab para salir del editor."
     },
     "themes": {
         "highContrastLight": "Alto contraste claro",

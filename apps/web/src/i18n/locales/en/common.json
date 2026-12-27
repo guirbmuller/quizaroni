@@ -594,7 +594,9 @@
         "totalCards": "Total Cards",
         "labelsCreated": "Labels Created",
         "accountCreated": "Account Created",
-        "achievements": "Achievements"
+        "achievements": "Achievements",
+        "jsonSettingsAccessibleLabel": "Settings JSON editor",
+        "jsonSettingsEscapeHint": "Press Escape, then Tab, to leave the editor."
     },
     "themes": {
         "highContrastLight": "High Contrast Light",

@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import { useState, useEffect, useMemo, useCallback, useId, useRef } from 'react';
 import {
     Alert,
     Box,
@@ -173,6 +173,9 @@ const JsonSettingsTab = ({ userData }: Props) => {
 
     const [editorValue, setEditorValue] = useState(originalJson);
     const [errors, setErrors] = useState<ValidationError[]>([]);
+    const allowNextTab = useRef(false);
+    const escapeHintId = useId();
+    const errorsId = useId();
     const [isSaving, setIsSaving] = useState(false);
 
     // Sync when external data changes (e.g. after save invalidates cache)
@@ -271,6 +274,10 @@ const JsonSettingsTab = ({ userData }: Props) => {
 
             // Tab key inserts spaces instead of changing focus
             if (e.key === 'Tab') {
+                if (e.shiftKey || allowNextTab.current) {
+                    allowNextTab.current = false;
+                    return;
+                }
                 e.preventDefault();
                 const target = e.target as HTMLTextAreaElement;
                 const start = target.selectionStart;
@@ -284,6 +291,11 @@ const JsonSettingsTab = ({ userData }: Props) => {
                 requestAnimationFrame(() => {
                     target.selectionStart = target.selectionEnd = start + 4;
                 });
+                return;
+            }
+
+            if (e.key === 'Escape') {
+                allowNextTab.current = true;
             }
         },
         [isDirty, errors, handleSave, editorValue]
@@ -360,7 +372,7 @@ const JsonSettingsTab = ({ userData }: Props) => {
                 </Typography>
 
                 {errors.length > 0 && (
-                    <ErrorList>
+                    <ErrorList id={errorsId}>
                         {errors.map((error, i) => (
                             <Typography
                                 key={i}
@@ -376,6 +388,16 @@ const JsonSettingsTab = ({ userData }: Props) => {
                 )}
 
                 <StyledTextarea
+                    aria-label={t('profile.jsonSettingsAccessibleLabel')}
+                    aria-invalid={errors.length > 0}
+                    aria-describedby={
+                        errors.length > 0
+                            ? `${escapeHintId} ${errorsId}`
+                            : escapeHintId
+                    }
+                    onBlur={() => {
+                        allowNextTab.current = false;
+                    }}
                     value={editorValue}
                     onChange={handleChange}
                     onKeyDown={handleKeyDown}
@@ -385,6 +407,14 @@ const JsonSettingsTab = ({ userData }: Props) => {
                     autoCorrect="off"
                     autoCapitalize="off"
                 />
+
+                <Typography
+                    id={escapeHintId}
+                    variant="caption"
+                    color="text.secondary"
+                >
+                    {t('profile.jsonSettingsEscapeHint')}
+                </Typography>
 
                 <Alert severity="info" variant="outlined">
                     {t('profile.jsonSettingsExcludedNote')}
