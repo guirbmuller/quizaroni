@@ -7,7 +7,7 @@ import {
     it,
     vi,
 } from 'vite-plus/test';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { ThemeProvider } from '@mui/material/styles';
 import { DEFAULT_USER_RESPONSE, EMPTY_CARD } from 'shared/constants';
 import { createLightTheme } from 'shared/theme/themes';
@@ -342,6 +342,24 @@ describe('CreateSet save', () => {
         router.params = { id: 'set-1' };
         studysetResult.data = loaded;
         studysetResult.isSuccess = true;
+    });
+
+    it('announces duplicate terms, permits saving, and clears the warning after an edit', async () => {
+        renderCreateSet();
+        const term = screen.getAllByPlaceholderText('create.enterTerm')[1];
+        const status = screen.getAllByRole('status').filter(
+            (element) => element.classList.contains('MuiTypography-caption')
+        )[1];
+
+        fireEvent.change(term, { target: { value: '  TERM A  ' } });
+        await waitFor(() =>
+            expect(status.textContent).toBe('create.sameTermAsCard:1')
+        );
+        save();
+        expect(mutations.update.mutate).toHaveBeenCalledTimes(1);
+
+        fireEvent.change(term, { target: { value: 'different term' } });
+        await waitFor(() => expect(status.textContent).toBe(''));
     });
 
     it.each([
