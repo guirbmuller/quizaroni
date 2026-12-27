@@ -7,6 +7,6 @@ import type { Options as ConfettiOptions } from 'canvas-confetti';
  */
 export const fireConfetti = (options: ConfettiOptions): void => {
     void import('canvas-confetti').then(({ default: confetti }) => {
-        confetti(options);
+        confetti({ ...options, disableForReducedMotion: true });
     });
 };

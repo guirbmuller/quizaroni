@@ -25,6 +25,12 @@ import StudyMode from './StudyMode';
 import { ShortcutProvider } from 'shared/keyboard/ShortcutRegistry';
 import { useGlobalKeyListener } from 'shared/keyboard/useGlobalKeyListener';
 
+let reducedMotion = false;
+vi.mock('framer-motion', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('framer-motion')>()),
+    useReducedMotion: () => reducedMotion,
+}));
+
 // jsdom has no scrollIntoView.
 Element.prototype.scrollIntoView = vi.fn();
 
@@ -215,6 +221,27 @@ describe('StudyMode session switching', () => {
             ).toBe(SET_B)
         );
         expect(await screen.findByText('Bravo one')).toBeTruthy();
+    });
+
+    it('switches flashcard faces without rotating when motion is reduced', async () => {
+        routeParams = { studysetId: SET_A, mode: 'flashcards' };
+        reducedMotion = true;
+        try {
+            render(ui());
+            const front = (await screen.findByText('Alpha one')).closest('.MuiCard-root');
+            const back = screen.getByText('Alpha one def').closest('.MuiCard-root');
+            expect(front).toBeInstanceOf(HTMLElement);
+            expect(back).toBeInstanceOf(HTMLElement);
+            expect(getComputedStyle(front!).visibility).not.toBe('hidden');
+            expect(getComputedStyle(back!).visibility).toBe('hidden');
+
+            fireEvent.click(screen.getByRole('button', { name: 'actions.flipCard' }));
+            expect(getComputedStyle(front!).visibility).toBe('hidden');
+            expect(getComputedStyle(back!).visibility).not.toBe('hidden');
+            expect(getComputedStyle(back!).transform).toBe('none');
+        } finally {
+            reducedMotion = false;
+        }
     });
 
     it('reopening the same set and mode resumes its session', async () => {

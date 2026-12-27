@@ -1,5 +1,5 @@
 import { Box, Typography, useTheme } from '@mui/material';
-import { m } from 'framer-motion';
+import { m, useReducedMotion } from 'framer-motion';
 import { ReactNode } from 'react';
 
 type FloatingCardProps = {
@@ -20,6 +20,7 @@ const FloatingCard = ({
     emphasized = false,
 }: FloatingCardProps) => {
     const theme = useTheme();
+    const reduceMotion = useReducedMotion();
     const isDark = theme.palette.mode === 'dark';
 
     const background = emphasized
@@ -36,12 +37,16 @@ const FloatingCard = ({
 
     return (
         <m.div
-            initial={{ opacity: 0, y: 2 }}
-            animate={{
-                opacity: 1,
-                y: [0, -0.75, 0],
-                rotate: [rotate, rotate + 1.2, rotate],
-            }}
+            initial={{ opacity: 0, y: reduceMotion ? 0 : 2 }}
+            animate={
+                reduceMotion
+                    ? { opacity: 1 }
+                    : {
+                          opacity: 1,
+                          y: [0, -0.75, 0],
+                          rotate: [rotate, rotate + 1.2, rotate],
+                      }
+            }
             transition={{
                 opacity: { duration: 0.6, delay: floatDelay * 0.15 },
                 y: {
@@ -54,7 +59,7 @@ const FloatingCard = ({
                     duration: 5 + floatDelay * 0.6,
                     repeat: Infinity,
                     ease: 'easeInOut',
-                    delay: floatDelay * 0.3,
+                    delay: floatDelay * 0.5,
                 },
             }}
             style={{ width: '100%', height: '100%' }}

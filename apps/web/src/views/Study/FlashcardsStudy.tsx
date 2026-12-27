@@ -925,8 +925,8 @@ const FlashcardsStudy = ({
                                 {t('ratings.good')}
                             </motion.div>
                             <motion.div
-                                initial={{ rotateY: 0 }}
-                                animate={{ rotateY: flipped ? 180 : 0 }}
+                                initial={prefersReducedMotion ? false : { rotateY: 0 }}
+                                animate={prefersReducedMotion ? undefined : { rotateY: flipped ? 180 : 0 }}
                                 transition={{ duration: 0.6, type: 'spring' }}
                                 style={{
                                     width: '100%',
@@ -964,6 +964,7 @@ const FlashcardsStudy = ({
                                         width: '100%',
                                         backfaceVisibility: 'hidden',
                                         display: 'flex',
+                                        visibility: prefersReducedMotion && flipped ? 'hidden' : undefined,
                                         flexDirection: 'column',
                                         alignItems: 'center',
                                         justifyContent: 'center',
@@ -1026,8 +1027,9 @@ const FlashcardsStudy = ({
                                         gridArea: '1 / 1',
                                         width: '100%',
                                         backfaceVisibility: 'hidden',
-                                        transform: 'rotateY(180deg)',
+                                        transform: prefersReducedMotion ? 'none' : 'rotateY(180deg)',
                                         display: 'flex',
+                                        visibility: prefersReducedMotion && !flipped ? 'hidden' : undefined,
                                         flexDirection: 'column',
                                         alignItems: 'center',
                                         justifyContent: 'center',

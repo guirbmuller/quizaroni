@@ -6,6 +6,7 @@ import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import { SessionProvider } from './shared/auth/session/SessionProvider';
 import { CustomThemeProvider } from './shared/theme/ThemeProvider';
 import { CssBaseline } from '@mui/material';
+import { MotionConfig } from 'framer-motion';
 
 // Initialize i18n before rendering
 import './i18n';
@@ -38,6 +39,8 @@ const domElement = document.getElementById('root') as Element;
 const root = createRoot(domElement);
 root.render(
     <SessionProvider>
-        <RouterProvider router={router} />
+        <MotionConfig reducedMotion="user">
+            <RouterProvider router={router} />
+        </MotionConfig>
     </SessionProvider>
 );
