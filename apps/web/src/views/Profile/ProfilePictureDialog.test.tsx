@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vite-plus/test';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { ThemeProvider } from '@mui/material/styles';
 import { createLightTheme } from 'shared/theme/themes';
 import { DEFAULT_USER_DATA } from 'shared/constants';
@@ -45,6 +45,26 @@ describe('ProfilePictureDialog', () => {
                 name: 'profilePictureDialog.chooseFile',
             })
         ).toBeTruthy();
+    });
+
+    it('puts one avatar in the tab order and selects presets using the keyboard', () => {
+        renderDialog();
+        const group = screen.getByRole('radiogroup', {
+            name: 'profilePictureDialog.presetAvatars',
+        });
+        const [first, second] = within(group).getAllByRole('radio');
+        expect(within(group).getAllByRole('radio').filter((radio) => radio.tabIndex === 0)).toEqual([first]);
+        expect(first.getAttribute('aria-checked')).toBe('false');
+
+        first.focus();
+        fireEvent.keyDown(first, { key: ' ' });
+        expect(first.getAttribute('aria-checked')).toBe('true');
+
+        fireEvent.keyDown(first, { key: 'ArrowRight' });
+        expect(document.activeElement).toBe(second);
+        expect(second.getAttribute('aria-checked')).toBe('true');
+        expect(second.querySelector('[data-testid="CheckIcon"]')).toBeTruthy();
+        expect(first.tabIndex).toBe(-1);
     });
 
     it('generates avatar URLs once, not on every render', () => {

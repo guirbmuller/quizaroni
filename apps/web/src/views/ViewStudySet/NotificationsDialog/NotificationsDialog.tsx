@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useRef } from 'react';
+import { useState, useMemo, useEffect, useRef, useId } from 'react';
 import {
     Box,
     Button,
@@ -22,7 +22,9 @@ import {
     Schedule as ScheduleIcon,
     LibraryBooks as StudysetIcon,
     Snooze as SnoozeIcon,
+    Check as CheckIcon,
 } from '@mui/icons-material';
+import { handleRadioGroupKeyDown } from 'shared/utilities/radioGroupKeyboard';
 import { styled } from '@mui/material/styles';
 import StandardDialogTitle from 'components/StandardDialogTitle/StandardDialogTitle';
 import { useTranslation } from 'react-i18next';
@@ -99,6 +101,7 @@ const deepMerge = <T extends Record<string, any>>(
 const NotificationsDialog = (props: Props) => {
     const { open, onClose, studysetUUID, studysetTitle } = props;
     const { t } = useTranslation();
+    const modeDescriptionId = useId();
     const { data: userData } = useGetUser();
     const updateNotificationPrefs = useUpdateNotificationPreferences();
 
@@ -401,11 +404,27 @@ const NotificationsDialog = (props: Props) => {
                     <Typography variant="subtitle2" gutterBottom>
                         {t('dialogs.notifications.modes.title')}
                     </Typography>
-                    <ModeCardGrid>
-                        {Object.entries(NOTIFICATION_MODES).map(
-                            ([key, value]) => (
+                    <ModeCardGrid
+                        role="radiogroup"
+                        aria-label={t('dialogs.notifications.modes.title')}
+                        onKeyDown={handleRadioGroupKeyDown}
+                    >
+                        {Object.values(NOTIFICATION_MODES).map(
+                            (value) => (
                                 <ModeCard
                                     key={value}
+                                    role="radio"
+                                    aria-checked={preferences.mode === value}
+                                    aria-label={t(`dialogs.notifications.modes.${value}`)}
+                                    aria-describedby={`${modeDescriptionId}-${value}`}
+                                    tabIndex={preferences.mode === value ? 0 : -1}
+                                    sx={{
+                                        '&:focus-visible': {
+                                            outline: '2px solid',
+                                            outlineColor: 'primary.main',
+                                            outlineOffset: 2,
+                                        },
+                                    }}
                                     selected={preferences.mode === value}
                                     onClick={() =>
                                         handleModeChange(
@@ -418,11 +437,19 @@ const NotificationsDialog = (props: Props) => {
                                         variant="subtitle2"
                                         fontWeight={600}
                                     >
+                                        {preferences.mode === value && (
+                                            <CheckIcon
+                                                aria-hidden="true"
+                                                fontSize="small"
+                                                sx={{ mr: 0.5, verticalAlign: 'middle' }}
+                                            />
+                                        )}
                                         {t(
                                             `dialogs.notifications.modes.${value}`
                                         )}
                                     </Typography>
                                     <Typography
+                                        id={`${modeDescriptionId}-${value}`}
                                         variant="caption"
                                         color="text.secondary"
                                     >

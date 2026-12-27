@@ -9,7 +9,7 @@ import {
     CircularProgress,
     Alert,
 } from '@mui/material';
-import { CloudUpload as UploadIcon } from '@mui/icons-material';
+import { Check as CheckIcon, CloudUpload as UploadIcon } from '@mui/icons-material';
 import { useState, useRef, useMemo } from 'react';
 import { StyledDialogActions } from 'styles/AppStyles';
 import StandardDialogTitle from 'components/StandardDialogTitle/StandardDialogTitle';
@@ -26,6 +26,7 @@ import {
 } from 'utilities/avatarUtils';
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
+import { handleRadioGroupKeyDown } from 'shared/utilities/radioGroupKeyboard';
 
 type Props = {
     open: boolean;
@@ -178,8 +179,14 @@ const ProfilePictureDialog = ({ open, onClose, userData }: Props) => {
                         },
                     }}
                 >
-                    <Grid container spacing={2}>
-                        {presetAvatars.map(({ preset, url }) => {
+                    <Grid
+                        container
+                        spacing={2}
+                        role="radiogroup"
+                        aria-label={t('profilePictureDialog.presetAvatars')}
+                        onKeyDown={handleRadioGroupKeyDown}
+                    >
+                        {presetAvatars.map(({ preset, url }, index) => {
                             const isSelected = selectedPresetId === preset.id;
 
                             return (
@@ -191,11 +198,20 @@ const ProfilePictureDialog = ({ open, onClose, userData }: Props) => {
                                     key={preset.id}
                                 >
                                     <Box
+                                        role="radio"
+                                        aria-checked={isSelected}
+                                        aria-label={preset.label}
+                                        tabIndex={
+                                            isSelected || (selectedPresetId === null && index === 0)
+                                                ? 0
+                                                : -1
+                                        }
                                         onClick={() =>
                                             handlePresetSelect(preset, url)
                                         }
                                         sx={{
                                             cursor: 'pointer',
+                                            position: 'relative',
                                             border: isSelected
                                                 ? '3px solid'
                                                 : '2px solid transparent',
@@ -205,11 +221,28 @@ const ProfilePictureDialog = ({ open, onClose, userData }: Props) => {
                                             borderRadius: '50%',
                                             overflow: 'hidden',
                                             transition: 'all 0.2s',
+                                            '&:focus-visible': {
+                                                outline: '2px solid',
+                                                outlineColor: 'primary.main',
+                                                outlineOffset: 2,
+                                            },
                                             '&:hover': {
                                                 transform: 'scale(1.05)',
                                             },
                                         }}
                                     >
+                                        {isSelected && (
+                                            <CheckIcon
+                                                aria-hidden="true"
+                                                sx={{
+                                                    position: 'absolute',
+                                                    top: '13%',
+                                                    right: '13%',
+                                                    bgcolor: 'background.paper',
+                                                    borderRadius: '50%',
+                                                }}
+                                            />
+                                        )}
                                         <img
                                             src={url}
                                             alt={preset.label}
