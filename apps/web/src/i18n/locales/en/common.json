@@ -665,6 +665,34 @@
             "confirm": "Reset progress",
             "success": "Study progress reset",
             "error": "Couldn't reset study progress. Try again."
+        },
+        "confirm": {
+            "deletedStudyset": "Successfully deleted study set",
+            "deletedStudysets": "Successfully deleted study sets",
+            "duplicatedStudyset": "Successfully duplicated study set",
+            "duplicatedStudysets": "Successfully duplicated study sets",
+            "deleteFailed": "Error deleting study set",
+            "deleteManyFailed": "Error deleting study sets",
+            "duplicateFailed": "Error duplicating study set",
+            "duplicateManyFailed": "Error duplicating study sets"
+        },
+        "notes": {
+            "created": "Successfully created note",
+            "edited": "Successfully edited note",
+            "deleted": "Successfully deleted note"
+        },
+        "labels": {
+            "created": "Successfully created label",
+            "createFailed": "Error creating label",
+            "edited": "Successfully edited label",
+            "editFailed": "Error editing label",
+            "deleted": "Successfully deleted label(s)",
+            "deleteFailed": "Error deleting label(s)",
+            "assigned": "Successfully assigned labels",
+            "assignFailed": "Error assigning labels"
+        },
+        "aiChat": {
+            "apiKeyNotFound": "API key not found"
         }
     },
     "publicView": {

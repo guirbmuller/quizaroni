@@ -665,6 +665,34 @@
             "confirm": "Restablecer progreso",
             "success": "Progreso de estudio restablecido",
             "error": "No se pudo restablecer el progreso de estudio. Inténtalo de nuevo."
+        },
+        "confirm": {
+            "deletedStudyset": "Conjunto de estudio eliminado correctamente",
+            "deletedStudysets": "Conjuntos de estudio eliminados correctamente",
+            "duplicatedStudyset": "Conjunto de estudio duplicado correctamente",
+            "duplicatedStudysets": "Conjuntos de estudio duplicados correctamente",
+            "deleteFailed": "Error al eliminar el conjunto de estudio",
+            "deleteManyFailed": "Error al eliminar los conjuntos de estudio",
+            "duplicateFailed": "Error al duplicar el conjunto de estudio",
+            "duplicateManyFailed": "Error al duplicar los conjuntos de estudio"
+        },
+        "notes": {
+            "created": "Nota creada correctamente",
+            "edited": "Nota editada correctamente",
+            "deleted": "Nota eliminada correctamente"
+        },
+        "labels": {
+            "created": "Etiqueta creada correctamente",
+            "createFailed": "Error al crear la etiqueta",
+            "edited": "Etiqueta editada correctamente",
+            "editFailed": "Error al editar la etiqueta",
+            "deleted": "Etiqueta(s) eliminada(s) correctamente",
+            "deleteFailed": "Error al eliminar la(s) etiqueta(s)",
+            "assigned": "Etiquetas asignadas correctamente",
+            "assignFailed": "Error al asignar etiquetas"
+        },
+        "aiChat": {
+            "apiKeyNotFound": "No se encontró la clave de API"
         }
     },
     "publicView": {

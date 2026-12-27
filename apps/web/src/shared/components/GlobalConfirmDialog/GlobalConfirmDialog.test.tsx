@@ -10,6 +10,9 @@ import {
 } from '@testing-library/react';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import { toast } from 'react-toastify';
+import { createInstance, type i18n } from 'i18next';
+import en from 'i18n/locales/en/common.json';
+import es from 'i18n/locales/es/common.json';
 import {
     INITIAL_CONFIRM_DIALOG_PROPS,
     STUDYSET_CONFIRM_DIALOGS,
@@ -23,11 +26,21 @@ import {
 import { HttpError } from 'state/api/apiClient';
 import GlobalConfirmDialog from './GlobalConfirmDialog';
 
+let translator: i18n | undefined;
 const ID = '11111111-1111-4111-8111-111111111111';
 
 vi.mock('react-i18next', () => ({
     useTranslation: () => ({
-        t: (k: string, o?: object) => (o ? `${k} ${JSON.stringify(o)}` : k),
+        t: (key: string, options?: object) => {
+            if (
+                translator &&
+                (key === 'viewStudySet.confirm.deletedStudyset' ||
+                    key === 'viewStudySet.confirm.deleteFailed')
+            ) {
+                return translator.t(key);
+            }
+            return options ? `${key} ${JSON.stringify(options)}` : key;
+        },
     }),
 }));
 
@@ -49,21 +62,22 @@ vi.mock('react-toastify', () => ({
 
 const failures = vi.hoisted(() => ({
     single: null as unknown,
+    deleted: false,
     batch: null as unknown,
     duplicate: null as unknown,
     batchDuplicate: null as unknown,
 }));
 vi.mock('state/api/studysetsAPI', async (importOriginal) => {
-    const mutation = (error: unknown = null) => ({
+    const mutation = (error: unknown = null, isSuccess = false) => ({
         mutate: vi.fn(),
         isPending: false,
-        isSuccess: false,
+        isSuccess,
         isError: error !== null,
         error,
     });
     return {
         ...(await importOriginal<typeof import('state/api/studysetsAPI')>()),
-        useDeleteStudyset: () => mutation(failures.single),
+        useDeleteStudyset: () => mutation(failures.single, failures.deleted),
         useDuplicateStudyset: () => mutation(failures.duplicate),
         useBatchDeleteStudysets: () => mutation(failures.batch),
         useBatchDuplicateStudysets: () => mutation(failures.batchDuplicate),
@@ -267,8 +281,8 @@ describe('GlobalConfirmDialog refused deletes', () => {
         failures.batch = new HttpError(409, '', '{}');
         renderDialog();
         expect(vi.mocked(toast.error).mock.calls.map(([text]) => text)).toEqual([
-            'Error deleting study set',
-            'Error deleting study sets',
+            'viewStudySet.confirm.deleteFailed',
+            'viewStudySet.confirm.deleteManyFailed',
         ]);
     });
 });
@@ -295,8 +309,40 @@ describe('GlobalConfirmDialog refused duplicates', () => {
         failures.batchDuplicate = new HttpError(413, '', '{}');
         renderDialog();
         expect(shown()).toEqual([
-            'Error duplicating study set',
-            'Error duplicating study sets',
+            'viewStudySet.confirm.duplicateFailed',
+            'viewStudySet.confirm.duplicateManyFailed',
         ]);
+    });
+});
+
+describe('GlobalConfirmDialog localized deletion toasts', () => {
+    afterEach(() => {
+        cleanup();
+        vi.clearAllMocks();
+        translator = undefined;
+        failures.single = null;
+        failures.deleted = false;
+    });
+
+    it.each([
+        ['en', 'Successfully deleted study set', 'Error deleting study set'],
+        ['es', 'Conjunto de estudio eliminado correctamente', 'Error al eliminar el conjunto de estudio'],
+    ])('shows success and failure messages in %s', async (language, success, failure) => {
+        translator = createInstance();
+        await translator.init({
+            lng: language,
+            defaultNS: 'common',
+            resources: { en: { common: en }, es: { common: es } },
+        });
+
+        failures.deleted = true;
+        const { unmount } = renderDialog();
+        expect(toast.success).toHaveBeenCalledWith(success, expect.anything());
+        unmount();
+
+        failures.deleted = false;
+        failures.single = new HttpError(500, '', '{}');
+        renderDialog();
+        expect(toast.error).toHaveBeenCalledWith(failure, expect.anything());
     });
 });

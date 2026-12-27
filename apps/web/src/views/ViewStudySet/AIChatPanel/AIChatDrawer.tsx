@@ -13,6 +13,7 @@ import {
 import { parseSuggestedCards } from 'shared/ai/suggestedCards';
 import { AIChatMode } from 'shared/ai/providers';
 import { useGetUser } from 'state/api/usersAPI';
+import { useTranslation } from 'react-i18next';
 import AIChatHeader from './AIChatHeader';
 import AIChatMessages from './AIChatMessages';
 import AIChatInput from './AIChatInput';
@@ -28,6 +29,7 @@ type SendOptions = {
 };
 
 const AIChatDrawer = ({ selectedStudyset }: Props) => {
+    const { t } = useTranslation();
     const { data: { user } = {} } = useGetUser();
     const store = useAIChatStore();
     const abortControllerRef = useRef<AbortController | null>(null);
@@ -69,7 +71,7 @@ const AIChatDrawer = ({ selectedStudyset }: Props) => {
 
             const apiKey = await getApiKey(store.provider, user.userUUID);
             if (!apiKey) {
-                toast.error('API Key not found');
+                toast.error(t('viewStudySet.aiChat.apiKeyNotFound'));
                 return;
             }
 
@@ -142,7 +144,7 @@ const AIChatDrawer = ({ selectedStudyset }: Props) => {
                 signal: abortControllerRef.current.signal,
             });
         },
-        [store, user?.userUUID, selectedStudyset]
+        [store, user?.userUUID, selectedStudyset, t]
     );
 
     // Consume programmatic prompts queued from elsewhere (explain a card,

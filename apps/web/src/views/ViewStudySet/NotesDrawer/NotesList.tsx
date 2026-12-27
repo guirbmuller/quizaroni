@@ -39,7 +39,7 @@ const NoteList = ({
         isError: isDeleteNoteError,
     } = useCustomMutation({
         mutation: useDeleteNote,
-        successMessage: 'Successfully deleted note',
+        successMessage: t('viewStudySet.notes.deleted'),
         errorMessage: false,
         onSuccess: () => {
             setNoteBeingDeleted('');
