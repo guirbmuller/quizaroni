@@ -13,6 +13,8 @@ import {
 import { parseSuggestedCards } from 'shared/ai/suggestedCards';
 import { AIChatMode } from 'shared/ai/providers';
 import { useGetUser } from 'state/api/usersAPI';
+import { useTranslation } from 'react-i18next';
+import { useConfirmDestructiveAction } from 'shared/hooks/useConfirmDestructiveAction';
 import AIChatHeader from './AIChatHeader';
 import AIChatMessages from './AIChatMessages';
 import AIChatInput from './AIChatInput';
@@ -28,7 +30,11 @@ type SendOptions = {
 };
 
 const AIChatDrawer = ({ selectedStudyset }: Props) => {
+    const { t } = useTranslation('ai');
     const { data: { user } = {} } = useGetUser();
+    const confirmDestructiveAction = useConfirmDestructiveAction(
+        user?.metadata.confirmDestructiveActions
+    );
     const store = useAIChatStore();
     const abortControllerRef = useRef<AbortController | null>(null);
     const loadedSetRef = useRef<string | null>(null);
@@ -164,8 +170,16 @@ const AIChatDrawer = ({ selectedStudyset }: Props) => {
     };
 
     const handleClear = () => {
-        store.clearMessages();
-        clearConversation(selectedStudyset.studysetUUID);
+        confirmDestructiveAction({
+            title: t('aiChat.messages.clearChat'),
+            dialogMessage: t('aiChat.messages.clearChatConfirm'),
+            confirmButtonText: t('aiChat.messages.clearChat'),
+            onConfirm: () => {
+                handleStop();
+                store.clearMessages();
+                void clearConversation(selectedStudyset.studysetUUID);
+            },
+        });
     };
 
     const isReady = store.provider && store.model && store.hasApiKey;

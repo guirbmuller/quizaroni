@@ -28,7 +28,9 @@ import {
     hasApiKey,
 } from 'shared/ai/aiKeyStorage';
 import { testAPIKey, fetchModels } from 'shared/ai/aiService';
-import { useGetUser, useUpdateUserMetadata } from 'state/api/usersAPI';
+import { useUpdateUserMetadata } from 'state/api/usersAPI';
+import { useConfirmDestructiveAction } from 'shared/hooks/useConfirmDestructiveAction';
+import { toast } from 'react-toastify';
 import { User } from 'shared/types';
 import {
     ActionColumn,
@@ -43,6 +45,9 @@ type Props = {
 
 const AISettingsTab = ({ userData }: Props) => {
     const { t } = useTranslation('ai');
+    const confirmDestructiveAction = useConfirmDestructiveAction(
+        userData.metadata.confirmDestructiveActions
+    );
     const { mutate: updateMetadata } = useUpdateUserMetadata();
 
     const [provider, setProvider] = useState<AIProvider | ''>(
@@ -131,12 +136,24 @@ const AISettingsTab = ({ userData }: Props) => {
         setTestResult(null);
     };
 
-    const handleDeleteKey = async () => {
+    const handleDeleteKey = () => {
         if (!provider) return;
-        await deleteApiKey(provider as AIProvider);
-        setHasKey(false);
-        setApiKey('');
-        setTestResult(null);
+        confirmDestructiveAction({
+            title: t('aiSettings.deleteKey'),
+            dialogMessage: t('aiSettings.confirmDeleteKey'),
+            confirmButtonText: t('aiSettings.deleteKey'),
+            onConfirm: async () => {
+                try {
+                    await deleteApiKey(provider);
+                    setHasKey(false);
+                    setApiKey('');
+                    setTestResult(null);
+                    toast.success(t('aiSettings.keyDeleted'));
+                } catch {
+                    toast.error(t('aiSettings.deleteKeyFailed'));
+                }
+            },
+        });
     };
 
     const handleTestConnection = async () => {

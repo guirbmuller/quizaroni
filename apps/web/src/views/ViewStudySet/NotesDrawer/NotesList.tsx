@@ -4,6 +4,8 @@ import EditableTextField from 'components/EditableTextField/EditableTextField';
 import useCustomMutation from 'hooks/useCustomMutation';
 import { Card, Note } from 'shared/types';
 import { useDeleteNote } from 'state/api/studysetsAPI';
+import { useGetUser } from 'state/api/usersAPI';
+import { useConfirmDestructiveAction } from 'shared/hooks/useConfirmDestructiveAction';
 import { EMPTY_NOTE_PLACEHOLDER } from 'shared/constants';
 import {
     Edit as EditIcon,
@@ -29,6 +31,10 @@ const NoteList = ({
     studysetUUID = '',
 }: NoteListProps) => {
     const { t } = useTranslation();
+    const { data } = useGetUser();
+    const confirmDestructiveAction = useConfirmDestructiveAction(
+        data?.user.metadata.confirmDestructiveActions
+    );
     const [noteBeingDeleted, setNoteBeingDeleted] = useState<string>('');
     const { cardUUID } = useMemo(() => card, [card]);
 
@@ -50,12 +56,14 @@ const NoteList = ({
     });
 
     const handleDeleteNote = (noteUUID: string) => {
-        setNoteBeingDeleted(noteUUID);
-
-        deleteNote({
-            studysetUUID,
-            cardUUID,
-            noteUUID,
+        confirmDestructiveAction({
+            title: t('notesDrawer.deleteNote'),
+            dialogMessage: t('notesDrawer.confirmDeleteNote'),
+            confirmButtonText: t('buttons.delete'),
+            onConfirm: () => {
+                setNoteBeingDeleted(noteUUID);
+                deleteNote({ studysetUUID, cardUUID, noteUUID });
+            },
         });
     };
 
