@@ -412,11 +412,12 @@ const CreateSet = (props: Props) => {
                             // Its entries name the old ids.
                             setActionsStack([]);
                         }
+                        const message = accountLimitMessage(error) ??
+                            (isHttpStatus(error, 413)
+                                ? 'create.tooLarge'
+                                : 'create.saveFailed');
                         toast.error(
-                            t(
-                                accountLimitMessage(error) ??
-                                    'create.saveFailed'
-                            ),
+                            t(message),
                             { position: toast.POSITION.BOTTOM_LEFT }
                         );
                     },

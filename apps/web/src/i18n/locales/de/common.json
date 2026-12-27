@@ -843,7 +843,8 @@
             "order": "Die Reihenfolge der Karten",
             "keepMine": "Meine Version behalten",
             "keepTheirs": "Andere Version behalten"
-        }
+        },
+        "tooLarge": "Dieses Lernset ist zu groß. Entferne einige Karten oder kombiniere kleinere Sets."
     },
     "import": {
         "title": "Karten importieren",
@@ -1059,7 +1060,8 @@
         "noMatches": "Keine Lernsets für \"{{searchTerm}}\" gefunden",
         "defaultTitle": "Kombiniertes Lernset",
         "defaultTitleFromSets": "Kombiniert: {{titles}}",
-        "defaultDescription": "Eine Kombination aus: {{titles}}"
+        "defaultDescription": "Eine Kombination aus: {{titles}}",
+        "tooLarge": "Diese Sets sind zu groß zum Kombinieren. Kombiniere weniger oder kleinere Sets."
     },
     "subjects": {
         "languages": "Sprachen",
