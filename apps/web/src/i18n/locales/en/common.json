@@ -665,7 +665,10 @@
             "confirm": "Reset progress",
             "success": "Study progress reset",
             "error": "Couldn't reset study progress. Try again."
-        }
+        },
+        "searchCards": "Search cards",
+        "clearSearch": "Clear search",
+        "noCardsSearch": "No cards match your search."
     },
     "publicView": {
         "createdBy": "Created by {{username}}",
