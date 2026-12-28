@@ -31,6 +31,7 @@ export function handleRadioGroupKeyDown(event: KeyboardEvent<HTMLElement>) {
 
     event.preventDefault();
     const next = radios[(index + direction + radios.length) % radios.length];
+    if (!next) return;
     next.focus();
     next.click();
 }

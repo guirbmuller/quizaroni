@@ -53,6 +53,7 @@ describe('ProfilePictureDialog', () => {
             name: 'profilePictureDialog.presetAvatars',
         });
         const [first, second] = within(group).getAllByRole('radio');
+        if (!first || !second) throw new Error('Expected two avatar options');
         expect(
             within(group)
                 .getAllByRole('radio')
