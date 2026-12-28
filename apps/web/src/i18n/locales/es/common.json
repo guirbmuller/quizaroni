@@ -882,7 +882,8 @@
             "order": "El orden de las tarjetas",
             "keepMine": "Conservar mi versión",
             "keepTheirs": "Conservar la otra versión"
-        }
+        },
+        "tooLarge": "Este conjunto de estudio es demasiado grande. Prueba a quitar algunas tarjetas o combinar conjuntos más pequeños."
     },
     "import": {
         "title": "Importar tarjetas",
@@ -1098,7 +1099,8 @@
         "noMatches": "No se encontraron sets que coincidan con \"{{searchTerm}}\"",
         "defaultTitle": "Set de estudio combinado",
         "defaultTitleFromSets": "Combinado: {{titles}}",
-        "defaultDescription": "Una combinación de: {{titles}}"
+        "defaultDescription": "Una combinación de: {{titles}}",
+        "tooLarge": "Estos conjuntos son demasiado grandes para combinarlos. Prueba con menos conjuntos o más pequeños."
     },
     "subjects": {
         "languages": "Idiomas",

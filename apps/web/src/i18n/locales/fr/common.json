@@ -846,7 +846,8 @@
             "order": "L'ordre des cartes",
             "keepMine": "Conserver ma version",
             "keepTheirs": "Conserver l'autre version"
-        }
+        },
+        "tooLarge": "Ce jeu est trop volumineux. Supprimez des cartes ou combinez des jeux plus petits."
     },
     "import": {
         "title": "Importer des cartes",
@@ -1062,7 +1063,8 @@
         "noMatches": "Aucune liste ne correspond à « {{searchTerm}} »",
         "defaultTitle": "Liste d'étude combinée",
         "defaultTitleFromSets": "Combinée : {{titles}}",
-        "defaultDescription": "Une combinaison de : {{titles}}"
+        "defaultDescription": "Une combinaison de : {{titles}}",
+        "tooLarge": "Ces jeux sont trop volumineux. Combinez-en moins ou choisissez des jeux plus petits."
     },
     "subjects": {
         "languages": "Langues",

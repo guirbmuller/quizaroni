@@ -881,7 +881,8 @@
             "order": "The order of the cards",
             "keepMine": "Keep my version",
             "keepTheirs": "Keep the other version"
-        }
+        },
+        "tooLarge": "This study set is too large. Try removing some cards or combining smaller sets."
     },
     "import": {
         "title": "Import cards",
@@ -1097,7 +1098,8 @@
         "noMatches": "No sets found matching \"{{searchTerm}}\"",
         "defaultTitle": "Combined Studyset",
         "defaultTitleFromSets": "Combined: {{titles}}",
-        "defaultDescription": "A combination of: {{titles}}"
+        "defaultDescription": "A combination of: {{titles}}",
+        "tooLarge": "These sets are too large to combine. Try combining fewer or smaller sets."
     },
     "subjects": {
         "languages": "Languages",
