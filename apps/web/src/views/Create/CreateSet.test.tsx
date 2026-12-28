@@ -7,7 +7,13 @@ import {
     it,
     vi,
 } from 'vite-plus/test';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+    act,
+    fireEvent,
+    render,
+    screen,
+    waitFor,
+} from '@testing-library/react';
 import { ThemeProvider } from '@mui/material/styles';
 import { DEFAULT_USER_RESPONSE, EMPTY_CARD } from 'shared/constants';
 import { createLightTheme } from 'shared/theme/themes';

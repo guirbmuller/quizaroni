@@ -308,10 +308,18 @@ describe('findEditorDuplicates', () => {
         const blank = card('  ', 'definition three');
         const otherBlank = card('\t', 'definition four');
 
-        expect(findEditorDuplicates([first, second, blank, otherBlank])).toEqual(
+        expect(
+            findEditorDuplicates([first, second, blank, otherBlank])
+        ).toEqual(
             new Map([
-                [first.cardUUID, { matchUUID: second.cardUUID, kind: 'sameTerm' }],
-                [second.cardUUID, { matchUUID: first.cardUUID, kind: 'sameTerm' }],
+                [
+                    first.cardUUID,
+                    { matchUUID: second.cardUUID, kind: 'sameTerm' },
+                ],
+                [
+                    second.cardUUID,
+                    { matchUUID: first.cardUUID, kind: 'sameTerm' },
+                ],
             ])
         );
     });
