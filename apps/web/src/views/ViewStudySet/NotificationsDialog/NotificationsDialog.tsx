@@ -24,7 +24,6 @@ import {
     Snooze as SnoozeIcon,
     Check as CheckIcon,
 } from '@mui/icons-material';
-import { handleRadioGroupKeyDown } from 'shared/utilities/radioGroupKeyboard';
 import { styled } from '@mui/material/styles';
 import StandardDialogTitle from 'components/StandardDialogTitle/StandardDialogTitle';
 import { useTranslation } from 'react-i18next';
@@ -101,7 +100,7 @@ const deepMerge = <T extends Record<string, any>>(
 const NotificationsDialog = (props: Props) => {
     const { open, onClose, studysetUUID, studysetTitle } = props;
     const { t } = useTranslation();
-    const modeDescriptionId = useId();
+    const modeGroupId = useId();
     const { data: userData } = useGetUser();
     const updateNotificationPrefs = useUpdateNotificationPreferences();
 
@@ -139,6 +138,12 @@ const NotificationsDialog = (props: Props) => {
 
     // Use optimistic state if set, otherwise server state
     const preferences = optimisticPrefs ?? serverPreferences;
+
+    // The email choices last seen in Custom mode. Arrow keys select each mode they
+    // pass, so going through a preset and back must not lose them.
+    const customEmailRef = useRef<NotificationPreferences['email'] | null>(
+        null
+    );
 
     // Clear error after a few seconds
     useEffect(() => {
@@ -182,8 +187,19 @@ const NotificationsDialog = (props: Props) => {
 
     const handleModeChange = (mode: NotificationMode) => {
         if (mode === 'custom') {
-            updatePreferences({ mode });
+            updatePreferences({
+                mode,
+                ...(customEmailRef.current && {
+                    email: {
+                        ...customEmailRef.current,
+                        digestDay: preferences.email?.digestDay,
+                    },
+                }),
+            });
         } else {
+            if (preferences.mode === 'custom') {
+                customEmailRef.current = preferences.email;
+            }
             const modeConfig =
                 NOTIFICATION_MODE_CONFIG[
                     mode as keyof typeof NOTIFICATION_MODE_CONFIG
@@ -407,59 +423,54 @@ const NotificationsDialog = (props: Props) => {
                     <ModeCardGrid
                         role="radiogroup"
                         aria-label={t('dialogs.notifications.modes.title')}
-                        onKeyDown={handleRadioGroupKeyDown}
                     >
-                        {Object.values(NOTIFICATION_MODES).map(
-                            (value) => (
-                                <ModeCard
-                                    key={value}
-                                    role="radio"
-                                    aria-checked={preferences.mode === value}
-                                    aria-label={t(`dialogs.notifications.modes.${value}`)}
-                                    aria-describedby={`${modeDescriptionId}-${value}`}
-                                    tabIndex={preferences.mode === value ? 0 : -1}
-                                    sx={{
-                                        '&:focus-visible': {
-                                            outline: '2px solid',
-                                            outlineColor: 'primary.main',
-                                            outlineOffset: 2,
-                                        },
+                        {Object.values(NOTIFICATION_MODES).map((value) => (
+                            <ModeCard
+                                key={value}
+                                selected={preferences.mode === value}
+                                elevation={0}
+                            >
+                                <input
+                                    type="radio"
+                                    name={modeGroupId}
+                                    aria-label={t(
+                                        `dialogs.notifications.modes.${value}`
+                                    )}
+                                    aria-describedby={`${modeGroupId}-${value}`}
+                                    checked={preferences.mode === value}
+                                    onChange={() => handleModeChange(value)}
+                                    style={{
+                                        position: 'absolute',
+                                        opacity: 0,
                                     }}
-                                    selected={preferences.mode === value}
-                                    onClick={() =>
-                                        handleModeChange(
-                                            value as NotificationMode
-                                        )
-                                    }
-                                    elevation={0}
+                                />
+                                <Typography
+                                    variant="subtitle2"
+                                    fontWeight={600}
                                 >
-                                    <Typography
-                                        variant="subtitle2"
-                                        fontWeight={600}
-                                    >
-                                        {preferences.mode === value && (
-                                            <CheckIcon
-                                                aria-hidden="true"
-                                                fontSize="small"
-                                                sx={{ mr: 0.5, verticalAlign: 'middle' }}
-                                            />
-                                        )}
-                                        {t(
-                                            `dialogs.notifications.modes.${value}`
-                                        )}
-                                    </Typography>
-                                    <Typography
-                                        id={`${modeDescriptionId}-${value}`}
-                                        variant="caption"
-                                        color="text.secondary"
-                                    >
-                                        {t(
-                                            `dialogs.notifications.modes.${value}Description`
-                                        )}
-                                    </Typography>
-                                </ModeCard>
-                            )
-                        )}
+                                    {preferences.mode === value && (
+                                        <CheckIcon
+                                            aria-hidden="true"
+                                            fontSize="small"
+                                            sx={{
+                                                mr: 0.5,
+                                                verticalAlign: 'middle',
+                                            }}
+                                        />
+                                    )}
+                                    {t(`dialogs.notifications.modes.${value}`)}
+                                </Typography>
+                                <Typography
+                                    id={`${modeGroupId}-${value}`}
+                                    variant="caption"
+                                    color="text.secondary"
+                                >
+                                    {t(
+                                        `dialogs.notifications.modes.${value}Description`
+                                    )}
+                                </Typography>
+                            </ModeCard>
+                        ))}
                     </ModeCardGrid>
                 </Box>
             )}

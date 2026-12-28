@@ -3,6 +3,7 @@ import {
     Box,
     Dialog,
     Paper,
+    PaperProps,
     ToggleButton,
     ToggleButtonGroup,
 } from '@mui/material';
@@ -33,9 +34,15 @@ export const NotificationRow = styled(Box)({
     },
 });
 
-export const ModeCard = styled(Paper, {
+const LabelPaper = (props: PaperProps<'label'>) => (
+    <Paper component="label" {...props} />
+);
+
+// A label, so selecting anywhere on the card picks the radio button inside it.
+export const ModeCard = styled(LabelPaper, {
     shouldForwardProp: (prop) => prop !== 'selected',
 })<{ selected?: boolean }>(({ theme, selected }) => ({
+    position: 'relative',
     padding: '1rem',
     cursor: 'pointer',
     border: selected ? '2px solid' : '1px solid',
@@ -52,6 +59,10 @@ export const ModeCard = styled(Paper, {
             theme.palette.mode === 'dark'
                 ? 'rgba(144, 202, 249, 0.12)'
                 : 'rgba(25, 118, 210, 0.12)',
+    },
+    '&:has(:focus-visible)': {
+        outline: `2px solid ${theme.palette.primary.main}`,
+        outlineOffset: 2,
     },
 }));
 

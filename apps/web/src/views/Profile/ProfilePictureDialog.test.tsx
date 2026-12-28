@@ -47,29 +47,22 @@ describe('ProfilePictureDialog', () => {
         ).toBeTruthy();
     });
 
-    it('puts one avatar in the tab order and selects presets using the keyboard', () => {
+    it('offers the presets as one radio group and marks the choice with a check', () => {
         renderDialog();
         const group = screen.getByRole('radiogroup', {
             name: 'profilePictureDialog.presetAvatars',
         });
-        const [first, second] = within(group).getAllByRole('radio');
-        if (!first || !second) throw new Error('Expected two avatar options');
-        expect(
-            within(group)
-                .getAllByRole('radio')
-                .filter((radio) => radio.tabIndex === 0)
-        ).toEqual([first]);
-        expect(first.getAttribute('aria-checked')).toBe('false');
+        const radios = within(group).getAllByRole<HTMLInputElement>('radio');
+        expect(radios[0]!.name).not.toBe('');
+        expect(new Set(radios.map((radio) => radio.name)).size).toBe(1);
+        expect(radios.some((radio) => radio.checked)).toBe(false);
 
-        first.focus();
-        fireEvent.keyDown(first, { key: ' ' });
-        expect(first.getAttribute('aria-checked')).toBe('true');
+        fireEvent.click(radios[1]!);
 
-        fireEvent.keyDown(first, { key: 'ArrowRight' });
-        expect(document.activeElement).toBe(second);
-        expect(second.getAttribute('aria-checked')).toBe('true');
-        expect(second.querySelector('[data-testid="CheckIcon"]')).toBeTruthy();
-        expect(first.tabIndex).toBe(-1);
+        expect(radios.filter((radio) => radio.checked)).toEqual([radios[1]]);
+        const checks = within(group).getAllByTestId('CheckIcon');
+        expect(checks).toHaveLength(1);
+        expect(radios[1]!.closest('label')!.contains(checks[0]!)).toBe(true);
     });
 
     it('generates avatar URLs once, not on every render', () => {
@@ -81,7 +74,9 @@ describe('ProfilePictureDialog', () => {
 
             // Selecting a preset re-renders the dialog; no avatar
             // URLs should be regenerated.
-            fireEvent.click(screen.getByAltText('Adventurer 1'));
+            fireEvent.click(
+                screen.getByRole('radio', { name: 'Adventurer 1' })
+            );
             expect(generateSpy.mock.calls.length).toBe(40);
         } finally {
             generateSpy.mockRestore();

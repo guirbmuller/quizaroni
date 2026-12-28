@@ -31,36 +31,52 @@ vi.mock('state/api/usersAPI', () => ({
     useUpdateNotificationPreferences: () => ({ mutate }),
 }));
 
-it('moves focus and selection between notification modes with the arrow keys', () => {
+const renderDialog = () =>
     render(
         <ThemeProvider theme={createLightTheme()}>
             <NotificationsDialog open onClose={vi.fn()} />
         </ThemeProvider>
     );
 
-    const group = screen.getByRole('radiogroup', {
-        name: 'dialogs.notifications.modes.title',
+const mode = (name: string) =>
+    within(
+        screen.getByRole('radiogroup', {
+            name: 'dialogs.notifications.modes.title',
+        })
+    ).getByRole<HTMLInputElement>('radio', {
+        name: `dialogs.notifications.modes.${name}`,
     });
-    const regular = within(group).getByRole('radio', {
-        name: 'dialogs.notifications.modes.regular',
-    });
-    const calm = within(group).getByRole('radio', {
-        name: 'dialogs.notifications.modes.calm',
-    });
-    expect(regular.getAttribute('aria-checked')).toBe('true');
-    expect(regular.tabIndex).toBe(0);
-    expect(calm.tabIndex).toBe(-1);
 
-    regular.focus();
-    fireEvent.keyDown(regular, { key: 'ArrowLeft' });
-    expect(document.activeElement).toBe(calm);
-    expect(regular.getAttribute('aria-checked')).toBe('false');
-    expect(calm.getAttribute('aria-checked')).toBe('true');
-    expect(calm.querySelector('[data-testid="CheckIcon"]')).toBeTruthy();
-    expect(mutate).toHaveBeenCalledWith(
-        expect.objectContaining({
-            updates: expect.objectContaining({ mode: 'calm' }),
-        }),
-        expect.anything()
-    );
+const lastUpdates = () => mutate.mock.lastCall![0].updates;
+
+it('offers the modes as one radio group and marks the choice with a check', () => {
+    renderDialog();
+    expect(mode('regular').checked).toBe(true);
+    expect(mode('regular').name).not.toBe('');
+    expect(mode('calm').name).toBe(mode('regular').name);
+
+    fireEvent.click(mode('calm'));
+
+    expect(mode('regular').checked).toBe(false);
+    expect(mode('calm').checked).toBe(true);
+    expect(
+        within(mode('calm').closest('label')!).getByTestId('CheckIcon')
+    ).toBeTruthy();
+    expect(lastUpdates()).toMatchObject({ mode: 'calm' });
+});
+
+it('brings back the custom email choices after passing through a preset', () => {
+    renderDialog();
+    const row = screen.getByText('dialogs.notifications.email.streakAlerts')
+        .parentElement!.parentElement!;
+    fireEvent.click(within(row).getByRole('checkbox'));
+    expect(mode('custom').checked).toBe(true);
+    const customEmail = lastUpdates().email;
+    expect(customEmail.streakAlerts).toBe(false);
+
+    fireEvent.click(mode('power-user'));
+    expect(lastUpdates().email.streakAlerts).toBe(true);
+    fireEvent.click(mode('custom'));
+
+    expect(lastUpdates()).toEqual({ mode: 'custom', email: customEmail });
 });
