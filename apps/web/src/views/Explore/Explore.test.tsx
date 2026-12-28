@@ -344,6 +344,7 @@ describe('Explore', () => {
         renderExplore();
 
         const list = screen.getByRole('list', { hidden: true });
+        expect(list.getAttribute('role')).toBe('list');
         expect(list.getAttribute('aria-busy')).toBe('true');
         // Revisit fills what the other sources leave, so a full grid can load.
         const items = list.querySelectorAll('li');
@@ -555,9 +556,10 @@ describe('Explore', () => {
         const articles = await screen.findAllByRole('article');
         expect(articles).toHaveLength(2);
         expect(screen.queryByText('tile.due.eyebrow')).toBeNull();
-        expect(screen.getByRole('list').getAttribute('aria-busy')).toBe(
-            'false'
-        );
+        const list = screen.getByRole('list');
+        expect(list.getAttribute('role')).toBe('list');
+        expect(list.getAttribute('aria-busy')).toBe('false');
+        expect(list.querySelectorAll('li')).toHaveLength(2);
         expect(console.error).toHaveBeenCalledWith(
             'Failed to count due cards:',
             failure
