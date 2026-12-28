@@ -846,7 +846,7 @@
             "keepMine": "Meine Version behalten",
             "keepTheirs": "Andere Version behalten"
         },
-        "tooLarge": "Dieses Lernset ist zu groß. Entferne einige Karten oder kombiniere kleinere Sets."
+        "tooLarge": "Dieses Lernset ist zu groß zum Speichern. Entferne einige Karten."
     },
     "import": {
         "title": "Karten importieren",
@@ -1063,7 +1063,7 @@
         "defaultTitle": "Kombiniertes Lernset",
         "defaultTitleFromSets": "Kombiniert: {{titles}}",
         "defaultDescription": "Eine Kombination aus: {{titles}}",
-        "tooLarge": "Diese Sets sind zu groß zum Kombinieren. Kombiniere weniger oder kleinere Sets."
+        "tooLarge": "Diese Lernsets sind zu groß zum Kombinieren. Kombiniere weniger oder kleinere Lernsets."
     },
     "subjects": {
         "languages": "Sprachen",

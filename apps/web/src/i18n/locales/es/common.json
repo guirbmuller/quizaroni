@@ -883,7 +883,7 @@
             "keepMine": "Conservar mi versión",
             "keepTheirs": "Conservar la otra versión"
         },
-        "tooLarge": "Este conjunto de estudio es demasiado grande. Prueba a quitar algunas tarjetas o combinar conjuntos más pequeños."
+        "tooLarge": "Este set de estudio es demasiado grande para guardarlo. Prueba a quitar algunas tarjetas."
     },
     "import": {
         "title": "Importar tarjetas",
@@ -1100,7 +1100,7 @@
         "defaultTitle": "Set de estudio combinado",
         "defaultTitleFromSets": "Combinado: {{titles}}",
         "defaultDescription": "Una combinación de: {{titles}}",
-        "tooLarge": "Estos conjuntos son demasiado grandes para combinarlos. Prueba con menos conjuntos o más pequeños."
+        "tooLarge": "Estos sets son demasiado grandes para combinarlos. Prueba con menos sets o con sets más pequeños."
     },
     "subjects": {
         "languages": "Idiomas",

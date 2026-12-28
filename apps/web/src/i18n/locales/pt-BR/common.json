@@ -847,7 +847,7 @@
             "keepMine": "Manter minha versão",
             "keepTheirs": "Manter a outra versão"
         },
-        "tooLarge": "Este conjunto de estudo é grande demais. Remova alguns cartões ou combine conjuntos menores."
+        "tooLarge": "Este conjunto de estudo é grande demais para salvar. Remova alguns cartões."
     },
     "import": {
         "title": "Importar cartões",

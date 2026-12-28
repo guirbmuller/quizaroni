@@ -847,7 +847,7 @@
             "keepMine": "Conserver ma version",
             "keepTheirs": "Conserver l'autre version"
         },
-        "tooLarge": "Ce jeu est trop volumineux. Supprimez des cartes ou combinez des jeux plus petits."
+        "tooLarge": "Cette liste est trop volumineuse pour être enregistrée. Supprimez quelques cartes."
     },
     "import": {
         "title": "Importer des cartes",
@@ -1064,7 +1064,7 @@
         "defaultTitle": "Liste d'étude combinée",
         "defaultTitleFromSets": "Combinée : {{titles}}",
         "defaultDescription": "Une combinaison de : {{titles}}",
-        "tooLarge": "Ces jeux sont trop volumineux. Combinez-en moins ou choisissez des jeux plus petits."
+        "tooLarge": "Ces listes sont trop volumineuses pour être combinées. Combinez-en moins ou choisissez des listes plus petites."
     },
     "subjects": {
         "languages": "Langues",

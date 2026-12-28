@@ -449,17 +449,25 @@ describe('CreateSet save', () => {
     it.each([
         [new HttpError(413, 'body too large'), 'create.tooLarge'],
         [new HttpError(413, '', '{"code":"SET_LIMIT"}'), 'errors.tooManySets'],
-    ])('shows the specific error when creating a set (%s)', (error, message) => {
-        router.params = {};
-        studysetResult.data = undefined;
-        studysetResult.isSuccess = false;
-        renderCreateSet();
-        act(() => captured.header!.onTitleChange({ target: { value: 'New' } }));
-        save();
-        const [, { onError }] = lastCall(mutations.create.mutate);
-        onError(error);
-        expect(toast.error).toHaveBeenCalledWith(message, expect.anything());
-    });
+    ])(
+        'shows the specific error when creating a set (%s)',
+        (error, message) => {
+            router.params = {};
+            studysetResult.data = undefined;
+            studysetResult.isSuccess = false;
+            renderCreateSet();
+            act(() =>
+                captured.header!.onTitleChange({ target: { value: 'New' } })
+            );
+            save();
+            const [, { onError }] = lastCall(mutations.create.mutate);
+            onError(error);
+            expect(toast.error).toHaveBeenCalledWith(
+                message,
+                expect.anything()
+            );
+        }
+    );
 
     it('makes a separate set when the id was already used and edited (#610)', () => {
         router.params = {};

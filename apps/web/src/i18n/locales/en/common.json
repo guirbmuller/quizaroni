@@ -882,7 +882,7 @@
             "keepMine": "Keep my version",
             "keepTheirs": "Keep the other version"
         },
-        "tooLarge": "This study set is too large. Try removing some cards or combining smaller sets."
+        "tooLarge": "This study set is too large to save. Try removing some cards."
     },
     "import": {
         "title": "Import cards",
