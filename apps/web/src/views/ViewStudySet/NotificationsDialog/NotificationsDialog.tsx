@@ -428,7 +428,6 @@ const NotificationsDialog = (props: Props) => {
                             <ModeCard
                                 key={value}
                                 selected={preferences.mode === value}
-                                elevation={0}
                             >
                                 <input
                                     type="radio"
