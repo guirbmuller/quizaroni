@@ -239,6 +239,7 @@ export const CardControls = styled('div')({
     display: 'flex',
     flexWrap: 'wrap',
     flexGrow: 1,
+    minWidth: 0,
     alignItems: 'center',
     justifyContent: 'flex-end',
     gap: '0.75rem 1rem',
