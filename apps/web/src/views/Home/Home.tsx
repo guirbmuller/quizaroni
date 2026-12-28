@@ -191,9 +191,12 @@ const Home = (props: Props) => {
         studysetUUID: string;
         mouseX: number;
         mouseY: number;
+        open: boolean;
     } | null>(null);
     const contextMenuStudyset = contextMenu
-        ? studysets.find((set) => set.studysetUUID === contextMenu.studysetUUID) ?? null
+        ? (studysets.find(
+              (set) => set.studysetUUID === contextMenu.studysetUUID
+          ) ?? null)
         : null;
     const [sortModel, setSortModel] = useState<GridSortModel>([
         {
@@ -440,17 +443,23 @@ const Home = (props: Props) => {
         event.preventDefault();
 
         const studysetUUID = event.currentTarget.getAttribute('data-id');
-        if (!studysetUUID || !studysets.some((set) => set.studysetUUID === studysetUUID)) return;
+        if (
+            !studysetUUID ||
+            !studysets.some((set) => set.studysetUUID === studysetUUID)
+        )
+            return;
 
-        setContextMenu((current) =>
-            current === null
-                ? { studysetUUID, mouseX: event.clientX - 2, mouseY: event.clientY - 4 }
-                : null
-        );
+        setContextMenu({
+            studysetUUID,
+            mouseX: event.clientX - 2,
+            mouseY: event.clientY - 4,
+            open: true,
+        });
     };
 
+    // Keeps the set and position, so the menu doesn't change while it fades out.
     const handleCloseContextMenu = () => {
-        setContextMenu(null);
+        setContextMenu((current) => current && { ...current, open: false });
     };
 
     useEffect(() => {
@@ -611,7 +620,10 @@ const Home = (props: Props) => {
                                             }
                                             anchorReference="anchorPosition"
                                             onClose={handleCloseContextMenu}
-                                            open={contextMenuStudyset !== null}
+                                            open={
+                                                contextMenuStudyset !== null &&
+                                                contextMenu?.open === true
+                                            }
                                             slotProps={{
                                                 root: {
                                                     onContextMenu: (e) => {

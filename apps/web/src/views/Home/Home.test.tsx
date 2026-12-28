@@ -312,6 +312,24 @@ describe('Home', () => {
         await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
     });
 
+    it('keeps the context menu entries the same while the menu closes', async () => {
+        studysets = [{ ...validSet, favorited: true }, otherSet];
+        localStorage.setItem('homeView', 'table');
+        renderHome();
+        const row = (
+            await screen.findByText(validSet.title, { selector: '[data-id] *' })
+        ).closest('[data-id]')!;
+        fireEvent.contextMenu(row);
+        const menu = await screen.findByRole('menu');
+        const entries = menu.textContent;
+
+        fireEvent.keyDown(menu, { key: 'Escape' });
+
+        expect(menu.isConnected).toBe(true);
+        expect(menu.textContent).toBe(entries);
+        await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
+    });
+
     // The fetch mock answers /users/update-metadata with a 404 (#397).
     it('toasts when saving the home view fails', async () => {
         const toastError = vi
