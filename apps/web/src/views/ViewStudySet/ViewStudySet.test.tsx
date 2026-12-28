@@ -372,6 +372,21 @@ describe('ViewStudySet lastViewed', () => {
             expect(qc.getQueryState(['studysets', ID1])?.status).toBe('error')
         );
         await screen.findByText('publicView.unavailableTitle');
+        expect(publicCalls()).toHaveLength(1);
+        expect(screen.queryByText('viewStudySet.backToStudySets')).toBeNull();
+        expect(qc.getMutationCache().getAll()).toHaveLength(0);
+        expect(updateCalls()).toHaveLength(0);
+    });
+
+    it('does not record lastViewed from a cached copy when the refetch fails with a server error', async () => {
+        getStudyset = () => json(500, { message: 'boom' });
+        const { qc } = renderView((client) =>
+            client.setQueryData(['studysets', ID1], { studyset: ownedSet(ID1) })
+        );
+
+        await waitFor(() =>
+            expect(qc.getQueryState(['studysets', ID1])?.status).toBe('error')
+        );
         expect(qc.getMutationCache().getAll()).toHaveLength(0);
         expect(updateCalls()).toHaveLength(0);
     });
