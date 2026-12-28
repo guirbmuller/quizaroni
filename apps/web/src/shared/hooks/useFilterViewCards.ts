@@ -1,5 +1,5 @@
-import { DEFAULT_CATEGORIES } from 'shared/constants';
 import { useMemo } from 'react';
+import { DEFAULT_CATEGORIES } from 'shared/constants';
 import { Card } from 'shared/types';
 
 type UseFilterViewCardsProps = {

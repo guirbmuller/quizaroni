@@ -110,7 +110,9 @@ vi.mock('./PrintDialog/PrintDialog', () => ({ default: () => null }));
 vi.mock('./StudysetActions/StudysetActions', () => ({ default: () => null }));
 vi.mock('./StudysetSettings/StudysetSettings', () => ({ default: () => null }));
 vi.mock('./ViewStudySetCard', () => ({
-    default: ({ card }: { card: typeof EMPTY_CARD }) => <div data-testid="list-card">{card.term}</div>,
+    default: ({ card, index }: { card: typeof EMPTY_CARD; index: number }) => (
+        <div data-testid="list-card" data-number={index + 1}>{card.term}</div>
+    ),
 }));
 vi.mock('./ViewStudySetCardGrid', () => ({
     default: ({ card }: { card: typeof EMPTY_CARD }) => <div data-testid="grid-card">{card.term}</div>,
@@ -748,6 +750,11 @@ describe('ViewStudySet card search', () => {
             const search = await screen.findByRole('textbox', { name: 'viewStudySet.searchCards' });
             fireEvent.change(search, { target: { value: 'FRUIT' } });
             expect(screen.getAllByTestId('list-card').map((card) => card.textContent)).toEqual(['Apple', 'Pear']);
+
+            // A match keeps its number in the set.
+            fireEvent.change(search, { target: { value: 'train' } });
+            expect(screen.getByTestId('list-card').dataset.number).toBe('3');
+            fireEvent.change(search, { target: { value: 'FRUIT' } });
 
             fireEvent.click(screen.getByRole('tab', { name: 'viewStudySet.important' }));
             expect(screen.getAllByTestId('list-card').map((card) => card.textContent)).toEqual(['Apple']);

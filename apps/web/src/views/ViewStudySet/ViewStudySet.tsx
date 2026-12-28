@@ -22,7 +22,7 @@ import useFooterOverlap from "hooks/useFooterOverlap";
 import useSortViewCards from "hooks/useSortViewCards";
 import SaveAnnouncement from "./SaveAnnouncement";
 import { SortDirection, Studyset } from "shared/types";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import {
@@ -324,6 +324,12 @@ const OwnedStudySet = (props: Props) => {
     searchTerm,
   });
 
+  // Keyed by card, not UUID: older sets can hold cards that share one (#382).
+  const cardPositions = useMemo(
+    () => new Map(sortedViewFlashCards.map((card, index) => [card, index])),
+    [sortedViewFlashCards],
+  );
+
   /* #region Drag and Drop */
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -569,7 +575,7 @@ const OwnedStudySet = (props: Props) => {
               <ViewStudySetCardGrid
                 key={card.cardUUID}
                 card={card}
-                index={index}
+                index={cardPositions.get(card) ?? index}
                 selectedStudyset={selectedStudyset}
               />
             ))}
@@ -590,7 +596,7 @@ const OwnedStudySet = (props: Props) => {
                   <ViewStudySetCard
                     key={cardUUID}
                     card={card}
-                    index={index}
+                    index={cardPositions.get(card) ?? index}
                     selectedStudyset={selectedStudyset}
                   />
                 );

@@ -1,7 +1,9 @@
 import { Dispatch, SetStateAction, SyntheticEvent, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+    CardControls,
     CardFiltersContainer,
+    CardSearchField,
     CategoryTab,
     CategoryTabs,
     SortCardsDropdown,
@@ -24,7 +26,6 @@ import {
     SelectChangeEvent,
     ToggleButton,
     ToggleButtonGroup,
-    TextField,
     Tooltip,
     Typography,
 } from '@mui/material';
@@ -33,8 +34,9 @@ import {
     ArrowUpward,
     ArrowDownward,
     Category,
-    Clear,
+    Close,
     CreditCard,
+    Search,
     ViewList,
     ViewModule,
 } from '@mui/icons-material';
@@ -177,85 +179,93 @@ const ViewStudysetFilters = ({
                     </IconButton>
                 </Tooltip>
             </SimpleFlexContainer>
-            <TextField
-                size="small"
-                label={t('viewStudySet.searchCards')}
-                value={searchTerm}
-                onChange={(event) => setSearchTerm(event.target.value)}
-                InputProps={{
-                    endAdornment: searchTerm ? (
-                        <InputAdornment position="end">
-                            <IconButton
-                                size="small"
-                                aria-label={t('viewStudySet.clearSearch')}
-                                onClick={() => setSearchTerm('')}
-                            >
-                                <Clear />
-                            </IconButton>
-                        </InputAdornment>
-                    ) : undefined,
-                }}
-            />
-            <SimpleFlexContainer>
-                <IconButton
-                    color="primary"
-                    onClick={toggleSortDirection}
-                    title={t('viewStudySet.sortDirection')}
-                >
-                    {sortDirection === SORT_DIRECTIONS.ASC ? (
-                        <ArrowUpward />
-                    ) : (
-                        <ArrowDownward />
-                    )}
-                </IconButton>
-                <SortCardsDropdown>
-                    <InputLabel id="sort-label" size="small">
-                        {t('viewStudySet.sort')}
-                    </InputLabel>
-                    <Select
-                        labelId="sort-label"
-                        label={t('viewStudySet.sort')}
-                        value={selectedSort}
-                        onChange={onSortChange}
-                        autoWidth
-                        size="small"
-                    >
-                        <MenuItem value="">
-                            <em>{t('viewStudySet.none')}</em>
-                        </MenuItem>
-                        <MenuItem value={'term'}>
-                            {t('viewStudySet.alphabeticalTerm')}
-                        </MenuItem>
-                        <MenuItem value={'definition'}>
-                            {t('viewStudySet.alphabeticalDefinition')}
-                        </MenuItem>
-                        <MenuItem value={'label'}>
-                            {t('viewStudySet.alphabeticalLabel')}
-                        </MenuItem>
-                    </Select>
-                </SortCardsDropdown>
-                <ToggleButtonGroup
-                    aria-label="View mode toggle"
-                    exclusive
-                    onChange={handleViewModeChange}
-                    value={viewMode}
+            <CardControls>
+                <CardSearchField
                     size="small"
-                    sx={{ marginLeft: '1rem' }}
-                >
-                    <ToggleButton
-                        value={VIEWSET_LAYOUTS.LIST}
-                        title={t('viewStudySet.listView')}
+                    placeholder={t('viewStudySet.searchCards')}
+                    inputProps={{ 'aria-label': t('viewStudySet.searchCards') }}
+                    value={searchTerm}
+                    onChange={(event) => setSearchTerm(event.target.value)}
+                    InputProps={{
+                        startAdornment: (
+                            <InputAdornment position="start">
+                                <Search />
+                            </InputAdornment>
+                        ),
+                        endAdornment: searchTerm ? (
+                            <InputAdornment position="end">
+                                <IconButton
+                                    size="small"
+                                    aria-label={t('viewStudySet.clearSearch')}
+                                    onClick={() => setSearchTerm('')}
+                                >
+                                    <Close />
+                                </IconButton>
+                            </InputAdornment>
+                        ) : undefined,
+                    }}
+                />
+                <SimpleFlexContainer>
+                    <IconButton
+                        color="primary"
+                        onClick={toggleSortDirection}
+                        title={t('viewStudySet.sortDirection')}
                     >
-                        <ViewList />
-                    </ToggleButton>
-                    <ToggleButton
-                        value={VIEWSET_LAYOUTS.GRID}
-                        title={t('viewStudySet.gridView')}
+                        {sortDirection === SORT_DIRECTIONS.ASC ? (
+                            <ArrowUpward />
+                        ) : (
+                            <ArrowDownward />
+                        )}
+                    </IconButton>
+                    <SortCardsDropdown>
+                        <InputLabel id="sort-label" size="small">
+                            {t('viewStudySet.sort')}
+                        </InputLabel>
+                        <Select
+                            labelId="sort-label"
+                            label={t('viewStudySet.sort')}
+                            value={selectedSort}
+                            onChange={onSortChange}
+                            autoWidth
+                            size="small"
+                        >
+                            <MenuItem value="">
+                                <em>{t('viewStudySet.none')}</em>
+                            </MenuItem>
+                            <MenuItem value={'term'}>
+                                {t('viewStudySet.alphabeticalTerm')}
+                            </MenuItem>
+                            <MenuItem value={'definition'}>
+                                {t('viewStudySet.alphabeticalDefinition')}
+                            </MenuItem>
+                            <MenuItem value={'label'}>
+                                {t('viewStudySet.alphabeticalLabel')}
+                            </MenuItem>
+                        </Select>
+                    </SortCardsDropdown>
+                    <ToggleButtonGroup
+                        aria-label="View mode toggle"
+                        exclusive
+                        onChange={handleViewModeChange}
+                        value={viewMode}
+                        size="small"
+                        sx={{ marginLeft: '1rem' }}
                     >
-                        <ViewModule />
-                    </ToggleButton>
-                </ToggleButtonGroup>
-            </SimpleFlexContainer>
+                        <ToggleButton
+                            value={VIEWSET_LAYOUTS.LIST}
+                            title={t('viewStudySet.listView')}
+                        >
+                            <ViewList />
+                        </ToggleButton>
+                        <ToggleButton
+                            value={VIEWSET_LAYOUTS.GRID}
+                            title={t('viewStudySet.gridView')}
+                        >
+                            <ViewModule />
+                        </ToggleButton>
+                    </ToggleButtonGroup>
+                </SimpleFlexContainer>
+            </CardControls>
         </CardFiltersContainer>
     );
 };
