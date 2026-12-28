@@ -205,7 +205,7 @@ const ViewStudysetFilters = ({
                         ) : undefined,
                     }}
                 />
-                <SimpleFlexContainer>
+                <SimpleFlexContainer style={{ minWidth: 0 }}>
                     <IconButton
                         color="primary"
                         onClick={toggleSortDirection}
