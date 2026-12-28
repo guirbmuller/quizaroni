@@ -669,7 +669,10 @@
             "confirm": "Restablecer progreso",
             "success": "Progreso de estudio restablecido",
             "error": "No se pudo restablecer el progreso de estudio. Inténtalo de nuevo."
-        }
+        },
+        "searchCards": "Buscar tarjetas",
+        "clearSearch": "Borrar búsqueda",
+        "noCardsSearch": "Ninguna tarjeta coincide con la búsqueda."
     },
     "publicView": {
         "createdBy": "Creado por {{username}}",

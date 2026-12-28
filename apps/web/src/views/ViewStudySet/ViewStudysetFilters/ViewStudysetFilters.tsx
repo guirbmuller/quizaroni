@@ -17,12 +17,14 @@ import { Studyset, SortDirection } from 'shared/types';
 import {
     Box,
     IconButton,
+    InputAdornment,
     InputLabel,
     MenuItem,
     Select,
     SelectChangeEvent,
     ToggleButton,
     ToggleButtonGroup,
+    TextField,
     Tooltip,
     Typography,
 } from '@mui/material';
@@ -31,6 +33,7 @@ import {
     ArrowUpward,
     ArrowDownward,
     Category,
+    Clear,
     CreditCard,
     ViewList,
     ViewModule,
@@ -49,6 +52,8 @@ type Props = {
     setViewMode: (viewMode: string) => void;
     cardCount?: number;
     cardCountVisible?: boolean;
+    searchTerm: string;
+    setSearchTerm: Dispatch<SetStateAction<string>>;
 };
 
 const ViewStudysetFilters = ({
@@ -63,6 +68,8 @@ const ViewStudysetFilters = ({
     setViewMode,
     cardCount,
     cardCountVisible,
+    searchTerm,
+    setSearchTerm,
 }: Props) => {
     const { t } = useTranslation();
     const { setSelectedDialog } = useViewSetsStore();
@@ -170,6 +177,25 @@ const ViewStudysetFilters = ({
                     </IconButton>
                 </Tooltip>
             </SimpleFlexContainer>
+            <TextField
+                size="small"
+                label={t('viewStudySet.searchCards')}
+                value={searchTerm}
+                onChange={(event) => setSearchTerm(event.target.value)}
+                InputProps={{
+                    endAdornment: searchTerm ? (
+                        <InputAdornment position="end">
+                            <IconButton
+                                size="small"
+                                aria-label={t('viewStudySet.clearSearch')}
+                                onClick={() => setSearchTerm('')}
+                            >
+                                <Clear />
+                            </IconButton>
+                        </InputAdornment>
+                    ) : undefined,
+                }}
+            />
             <SimpleFlexContainer>
                 <IconButton
                     color="primary"
