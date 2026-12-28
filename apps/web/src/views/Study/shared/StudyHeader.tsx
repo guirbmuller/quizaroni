@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { ArrowBack, VolumeUp, Settings } from '@mui/icons-material';
+import { ArrowBack, Settings, VolumeOff, VolumeUp } from '@mui/icons-material';
 import {
     AppBar,
     Toolbar,
@@ -191,7 +191,7 @@ const StudyHeader = ({
                             aria-pressed={audioEnabled}
                             color={audioEnabled ? 'primary' : 'default'}
                         >
-                            <VolumeUp />
+                            {audioEnabled ? <VolumeUp /> : <VolumeOff />}
                         </IconButton>
                     </Tooltip>
                     <Tooltip title={t('header.settings')}>
