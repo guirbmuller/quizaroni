@@ -39,7 +39,7 @@ export const ModeCard = styled('label', {
 })<{ selected?: boolean }>(({ theme, selected }) => ({
     position: 'relative',
     padding: '1rem',
-    borderRadius: theme.shape.borderRadius,
+    borderRadius: '0.875rem',
     color: theme.palette.text.primary,
     cursor: 'pointer',
     border: selected ? '2px solid' : '1px solid',
