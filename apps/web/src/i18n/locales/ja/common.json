@@ -1016,7 +1016,7 @@
         "defaultTitle": "組み合わせた学習セット",
         "defaultTitleFromSets": "組み合わせ: {{titles}}",
         "defaultDescription": "組み合わせ元: {{titles}}",
-        "tooLarge": "これらのセットは大きすぎて結合できません。数を減らすか、小さいセットを選んでください。"
+        "tooLarge": "これらのセットは大きすぎて組み合わせられません。数を減らすか、小さいセットを選んでください。"
     },
     "subjects": {
         "languages": "語学",
