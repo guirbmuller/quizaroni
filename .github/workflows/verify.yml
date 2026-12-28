@@ -1,0 +1,63 @@
+name: Check assigned Quizaroni changes
+on:
+  push:
+    branches: [checks/quizaroni-review]
+permissions:
+  contents: read
+jobs:
+  web:
+    name: 'Issue #${{ matrix.number }}'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - number: 176
+            commit: ceaaf1ca31c30f16322849339620703c85e8fe68
+          - number: 235
+            commit: ce60ab68c08bb496aa6ea2e67453bbbfd533afda
+          - number: 387
+            commit: 234190907405c3049f07c5edf176f3829c1e3c04
+          - number: 431
+            commit: 5d1acf7073893f1e4bdba26a80a2c9b615ae84d1
+          - number: 433
+            commit: 4c44ae16e3f55a2e9be6967c7023d0188080064d
+          - number: 409
+            commit: 8ddd7081f6955e0a828f4aab8564dede6137850a
+          - number: 148
+            commit: 5bc8170dfd2df3c7c139c017f7464e620fce4ead
+          - number: 166
+            commit: 5acd2ae6563f9dab5cc0cf71224dec662f47c46a
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          ref: ${{ matrix.commit }}
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: apps/web/.node-version
+          package-manager-cache: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: 1.4.4
+      - run: pnpm install --frozen-lockfile
+      - name: Typecheck
+        run: pnpm typecheck
+      - name: Lint
+        if: ${{ !cancelled() }}
+        run: pnpm lint
+      - name: Check translations
+        if: ${{ !cancelled() }}
+        run: pnpm lint:i18n
+      - name: Build
+        if: ${{ !cancelled() }}
+        run: pnpm build
+      - name: Tests
+        if: ${{ !cancelled() }}
+        run: pnpm test
+      - name: Build the docs
+        if: ${{ !cancelled() && matrix.number == 431 }}
+        run: cd docs && pnpm install --frozen-lockfile && pnpm build
