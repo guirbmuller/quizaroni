@@ -347,14 +347,11 @@ describe('CreateSet save', () => {
     it('announces duplicate terms, permits saving, and clears the warning after an edit', async () => {
         renderCreateSet();
         const term = screen.getAllByPlaceholderText('create.enterTerm')[1];
-        const status = screen.getAllByRole('status').filter(
-            (element) => element.classList.contains('MuiTypography-caption')
-        )[1];
+        if (!term) throw new Error('Expected a second term field');
 
         fireEvent.change(term, { target: { value: '  TERM A  ' } });
-        await waitFor(() =>
-            expect(status.textContent).toBe('create.sameTermAsCard:1')
-        );
+        const status = await screen.findByText('create.sameTermAsCard:1');
+        expect(status.getAttribute('role')).toBe('status');
         save();
         expect(mutations.update.mutate).toHaveBeenCalledTimes(1);
 
