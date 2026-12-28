@@ -269,18 +269,18 @@ describe('StudyMode session switching', () => {
         // Both controls expose the same name and reflect the same setting.
         const audioButtons = (pressed: boolean) =>
             screen.getAllByRole('button', { name: 'header.audio', pressed });
-        const [headerAudio] = audioButtons(false);
-        expect(audioButtons(false)).toHaveLength(2);
-        fireEvent.click(headerAudio);
-        expect(audioButtons(true)).toHaveLength(2);
+        const disabled = audioButtons(false);
+        expect(disabled).toHaveLength(2);
+        fireEvent.click(disabled[0]!);
+        const enabled = audioButtons(true);
+        expect(enabled).toHaveLength(2);
 
         const session = useStudySessionStore.getState().activeSession;
         expect(session?.mode).toBe('review');
         expect(session?.settings.audioEnabled).toBe(true);
         expect(session?.cards.map((c) => c.cardUUID)).toEqual(['a3']);
 
-        const [, toolbarAudio] = audioButtons(true);
-        fireEvent.click(toolbarAudio);
+        fireEvent.click(enabled[1]!);
         expect(audioButtons(false)).toHaveLength(2);
     });
 
