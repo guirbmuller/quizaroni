@@ -89,6 +89,10 @@ let dueByStudyset: Record<string, string[]> = {};
 let unstudiedBySet: Record<string, string[]> = {};
 const navigate = vi.hoisted(() => vi.fn());
 
+vi.mock('views/Textbooks/useSetChapter', () => ({
+    useNextChapter: (set?: { studysetUUID: string }) =>
+        set && { label: `next after ${set.studysetUUID}`, path: '/next' },
+}));
 vi.mock('react-i18next', () => ({
     useTranslation: () => ({
         t: (k: string) => k,
@@ -791,8 +795,14 @@ describe('StudyMode shuffle setting (#393)', () => {
                     screen.getByRole('button', { name: 'actions.submitAnswer' })
                 );
                 expect(track.mock.calls).toEqual([
-                    ['study-started', { mode: 'multiple-choice' }],
-                    ['study-started', { mode: 'multiple-choice' }],
+                    [
+                        'study-started',
+                        { mode: 'multiple-choice', guest: false },
+                    ],
+                    [
+                        'study-started',
+                        { mode: 'multiple-choice', guest: false },
+                    ],
                 ]);
             } finally {
                 vi.unstubAllGlobals();
@@ -1114,6 +1124,7 @@ describe('StudyMode resuming after the set changes (#244)', () => {
         open('review');
 
         expect(await screen.findByText('review.caughtUp')).toBeTruthy();
+        expect(screen.getByText(`next after ${SET_A}`)).toBeTruthy();
         await waitFor(() => expect(active()).toBeNull());
     });
 

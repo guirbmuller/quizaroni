@@ -22,7 +22,9 @@ import { useNavigate } from 'react-router-dom';
 import { meetsTarget } from '@quizaroni/shared-types';
 import { PRESET_ACHIEVEMENTS } from 'shared/constants';
 import { useGamificationStore } from 'state/stores/gamification';
+import type { NextChapter } from 'views/Textbooks/useSetChapter';
 import { useAssignmentSession } from './AssignmentSessionContext';
+import GuestResults from './GuestResults';
 import StudyCredit from './StudyCredit';
 
 type ReviewCounts = { dueCount: number; newCount: number };
@@ -43,6 +45,8 @@ type Props = {
     credits: Studyset['credits'];
     // Review only: says what is left instead of giving a score.
     reviewLeft?: ReviewLeft;
+    // Offered once a review leaves nothing to do in a textbook chapter.
+    nextChapter?: NextChapter;
 };
 
 const StudyResults = ({
@@ -52,6 +56,7 @@ const StudyResults = ({
     onRetryMissed,
     credits,
     reviewLeft,
+    nextChapter,
 }: Props) => {
     const { t, i18n } = useTranslation(['study', 'profile']);
     const navigate = useNavigate();
@@ -136,6 +141,7 @@ const StudyResults = ({
 
     const left = typeof reviewLeft === 'object' ? reviewLeft : null;
     const nextSize = left ? left.next.dueCount + left.next.newCount : 0;
+    const isDone = left !== null && nextSize === 0;
     const describeCounts = ({ dueCount, newCount }: ReviewCounts) =>
         new Intl.ListFormat(i18n.language, {
             type: 'unit',
@@ -188,7 +194,11 @@ const StudyResults = ({
                     <EmojiEvents
                         sx={{ fontSize: '2rem', color: 'primary.main' }}
                     />
-                    <Typography variant="h5" sx={{ fontWeight: 700 }}>
+                    <Typography
+                        variant="h5"
+                        component="span"
+                        sx={{ fontWeight: 700 }}
+                    >
                         {hideResults
                             ? t('results.hiddenTitle')
                             : reviewLeft || skipped > 0
@@ -207,6 +217,9 @@ const StudyResults = ({
                         py: '1rem',
                     }}
                 >
+                    {result.guest && (
+                        <GuestResults studysetUUID={result.studysetUUID} />
+                    )}
                     {hideResults && (
                         <Typography color="text.secondary" textAlign="center">
                             {t('results.hiddenBody')}
@@ -284,6 +297,7 @@ const StudyResults = ({
                                 />
                                 <Typography
                                     variant="h6"
+                                    component="p"
                                     sx={{ fontWeight: 600 }}
                                 >
                                     {correctAnswers}/{totalCards}
@@ -309,12 +323,14 @@ const StudyResults = ({
                             >
                                 <Typography
                                     variant="h6"
+                                    component="p"
                                     sx={{ fontWeight: 600 }}
                                 >
                                     {accuracy}%
                                 </Typography>
                                 <LinearProgress
                                     variant="determinate"
+                                    aria-label={t('results.accuracy')}
                                     value={accuracy}
                                     sx={{
                                         width: '100%',
@@ -344,7 +360,7 @@ const StudyResults = ({
                             <Timer
                                 sx={{ fontSize: '2rem', color: 'info.main' }}
                             />
-                            <Typography variant="h6" sx={{ fontWeight: 600 }}>
+                            <Typography variant="h6" component="p" sx={{ fontWeight: 600 }}>
                                 {formatTime(timeSpent)}
                             </Typography>
                             <Typography variant="body2">
@@ -374,6 +390,7 @@ const StudyResults = ({
                                 />
                                 <Typography
                                     variant="h6"
+                                    component="p"
                                     sx={{ fontWeight: 600 }}
                                 >
                                     {streak}
@@ -461,7 +478,7 @@ const StudyResults = ({
             >
                 <Button
                     onClick={close}
-                    variant={left && nextSize === 0 ? 'contained' : 'outlined'}
+                    variant={isDone && !nextChapter ? 'contained' : 'outlined'}
                     size="large"
                 >
                     {t(lastAttempt ? 'unavailable.home' : 'results.backToSet')}
@@ -482,6 +499,15 @@ const StudyResults = ({
                         size="large"
                     >
                         {t('results.studyAgain')}
+                    </Button>
+                )}
+                {isDone && nextChapter && (
+                    <Button
+                        onClick={() => navigate(nextChapter.path)}
+                        variant="contained"
+                        size="large"
+                    >
+                        {nextChapter.label}
                     </Button>
                 )}
                 {left && nextSize > 0 && (
