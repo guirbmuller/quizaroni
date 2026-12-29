@@ -10,6 +10,7 @@ import {
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { fireConfetti } from 'shared/utilities/confetti';
 import type { StudySessionResult } from 'shared/types';
+import type { NextChapter } from 'views/Textbooks/useSetChapter';
 import StudyResults, { type ReviewLeft } from './StudyResults';
 
 const navigate = vi.hoisted(() => vi.fn());
@@ -39,13 +40,18 @@ const result: StudySessionResult = {
     missedCardUUIDs: ['a', 'b', 'c'],
 };
 const onStudyAgain = vi.fn();
-const show = (reviewLeft?: ReviewLeft, session = result) =>
+const show = (
+    reviewLeft?: ReviewLeft,
+    nextChapter?: NextChapter,
+    session = result
+) =>
     render(
         <StudyResults
             open
             result={session}
             credits={undefined}
             reviewLeft={reviewLeft}
+            nextChapter={nextChapter}
             onStudyAgain={onStudyAgain}
             onRetryMissed={vi.fn()}
         />
@@ -63,7 +69,7 @@ describe('StudyResults', () => {
     afterEach(cleanup);
 
     it('keeps accuracy for answered cards but reports skips without celebrating', () => {
-        show(undefined, {
+        show(undefined, undefined, {
             ...result,
             mode: 'flashcards',
             totalCards: 10,
@@ -79,7 +85,7 @@ describe('StudyResults', () => {
     });
 
     it('celebrates a perfect session with all cards rated', () => {
-        show(undefined, {
+        show(undefined, undefined, {
             ...result,
             mode: 'flashcards',
             totalCards: 10,
@@ -111,6 +117,31 @@ describe('StudyResults', () => {
         ]);
         fireEvent.click(screen.getByText('results.studyMore 40'));
         expect(onStudyAgain).toHaveBeenCalledOnce();
+    });
+
+    it('offers the next chapter only once nothing is left', () => {
+        const nextChapter = { label: 'Next: 2. Newts', path: '/textbooks/p/2' };
+        const { unmount } = show(
+            {
+                dueCount: 0,
+                newCount: 5,
+                next: { dueCount: 0, newCount: 5 },
+            },
+            nextChapter
+        );
+        expect(screen.queryByText('Next: 2. Newts')).toBeNull();
+        unmount();
+
+        show(
+            {
+                dueCount: 0,
+                newCount: 0,
+                next: { dueCount: 0, newCount: 0 },
+            },
+            nextChapter
+        );
+        fireEvent.click(screen.getByText('Next: 2. Newts'));
+        expect(navigate).toHaveBeenCalledWith('/textbooks/p/2');
     });
 
     it('leaves out a count of zero', () => {

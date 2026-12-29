@@ -34,9 +34,10 @@ import {
     useStudySessionStore,
     whenProgressSaved,
 } from 'state/stores/studySession';
-import { Studyset } from 'shared/types';
+import { StudiedSet } from 'shared/types';
 import { STUDY_MODES, DEFAULT_USER_RESPONSE } from 'shared/constants';
 import StudyHeader from './shared/StudyHeader';
+import { useGuestStudy } from './shared/GuestStudyContext';
 import StudyCredit from './shared/StudyCredit';
 import StudyResults, { type ReviewLeft } from './shared/StudyResults';
 import SettingsDialog from './shared/SettingsDialog';
@@ -80,6 +81,7 @@ import type {
     StudySessionState,
     UUID,
 } from 'shared/types';
+import { useNextChapter } from 'views/Textbooks/useSetChapter';
 import { resolveSwipe, SWIPE_DISTANCE_THRESHOLD } from './swipeGesture';
 import useHaptics from 'shared/hooks/useHaptics';
 import useTimeout from 'shared/hooks/useTimeout';
@@ -87,7 +89,7 @@ import { StudyLoading, StudyUnavailable } from './shared/StudyLoadState';
 
 type Props = {
     studysetId: string;
-    studyset: Studyset;
+    studyset: StudiedSet;
     // The set's cards this session studies (#424), and their filter's key.
     cards: CardType[];
     cardFilter: string;
@@ -108,9 +110,12 @@ const FlashcardsStudy = ({
     assignmentId,
 }: Props) => {
     const { t } = useTranslation('study');
+    const guest = useGuestStudy();
     const navigate = useNavigate();
     const theme = useTheme();
-    const { data: userData = DEFAULT_USER_RESPONSE } = useGetUser();
+    const { data: userData = DEFAULT_USER_RESPONSE } = useGetUser({
+        enabled: !guest,
+    });
     const ttsVoice = userData.user?.metadata?.ttsVoice;
 
     const {
@@ -123,11 +128,17 @@ const FlashcardsStudy = ({
         incrementScore,
         updateStreak,
     } = useStudySessionStore();
-    // Every session this view starts carries the assignment tag, if any.
+    // Every session this view starts carries the assignment and guest tags,
+    // if any.
     const startSession = useCallback(
         (config: Partial<StudySessionState>) =>
-            startStoredSession({ ...config, assignmentId, cardFilter }),
-        [startStoredSession, assignmentId, cardFilter]
+            startStoredSession({
+                ...config,
+                assignmentId,
+                cardFilter,
+                ...(guest && { guest }),
+            }),
+        [startStoredSession, assignmentId, cardFilter, guest]
     );
     const sessionMode = reviewMode
         ? STUDY_MODES.REVIEW
@@ -137,7 +148,8 @@ const FlashcardsStudy = ({
         studysetId,
         sessionMode,
         assignmentId,
-        cardFilter
+        cardFilter,
+        guest
     )
         ? storedSession
         : null;
@@ -198,7 +210,7 @@ const FlashcardsStudy = ({
     );
     const didDragRef = useRef(false);
     const { light: hapticLight, sessionComplete: hapticSessionComplete } =
-        useHaptics();
+        useHaptics({ guest });
     const { schedule: scheduleAdvance, clear: cancelAdvance } = useTimeout();
 
     // Review studies the due cards within the subset, then up to the limit
@@ -251,6 +263,12 @@ const FlashcardsStudy = ({
         ];
     }, [cards, reviewState, inRetry]);
     const changeSettings = useChangeSettings(sessionMode, setOrder);
+    // Not after a review of only some of its cards.
+    const nextChapter = useNextChapter(
+        reviewMode && !assignmentId && cardFilter === 'all'
+            ? studyset
+            : undefined
+    );
     // For the results of a finished review, from the reloaded queue.
     const reviewLeft = useMemo((): ReviewLeft => {
         if (dueFailed) return 'failed';
@@ -445,7 +463,8 @@ const FlashcardsStudy = ({
         const cardUUID =
             activeSession?.cards?.[activeSession?.currentCardIndex ?? 0]
                 ?.cardUUID;
-        if (!cardUUID || hasRated) return;
+        // Nothing schedules a guest's cards, so there's no interval to show.
+        if (guest || !cardUUID || hasRated) return;
         let cancelled = false;
         void (async () => {
             const existing = await cardProgressRepository.getByCard(cardUUID);
@@ -461,6 +480,7 @@ const FlashcardsStudy = ({
         activeSession?.currentCardIndex,
         progressVersion,
         hasRated,
+        guest,
     ]);
 
     // Keyboard shortcuts must be registered unconditionally (before any early
@@ -584,6 +604,7 @@ const FlashcardsStudy = ({
                     result={sessionResult}
                     credits={studyset.credits}
                     reviewLeft={reviewLeft}
+                    nextChapter={nextChapter}
                     onStudyAgain={handleStudyAgain}
                     onRetryMissed={onRetryMissed}
                 />
@@ -626,10 +647,19 @@ const FlashcardsStudy = ({
                 <Typography variant="body1" color="text.secondary">
                     {t('review.caughtUpSubtitle')}
                 </Typography>
+                {nextChapter && (
+                    <Button
+                        variant="contained"
+                        onClick={() => navigate(nextChapter.path)}
+                        sx={{ mt: 2 }}
+                    >
+                        {nextChapter.label}
+                    </Button>
+                )}
                 <Button
-                    variant="contained"
+                    variant={nextChapter ? 'outlined' : 'contained'}
                     onClick={() => navigate(`/view/${studysetId}`)}
-                    sx={{ mt: 2 }}
+                    sx={{ mt: nextChapter ? 0 : 2 }}
                 >
                     {t('results.backToSet')}
                 </Button>

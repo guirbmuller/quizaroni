@@ -220,6 +220,35 @@ test.describe('signed out', () => {
             }
         });
     }
+    for (const mode of ['flashcards', 'multiple-choice']) {
+        test(`guest-${mode}`, async ({ page }, testInfo) => {
+            await page.goto(`/study/${setId}/${mode}`);
+            await expect(
+                page.getByText(/Proton|Neutron|Electron|Isotope/).first()
+            ).toBeVisible();
+            await scan(page, testInfo, `guest-${mode}`);
+        });
+    }
+
+    test('guest-results', async ({ page }, testInfo) => {
+        await page.goto(`/study/${setId}/flashcards`);
+        for (let i = 1; i <= 4; i++) {
+            await expect(page.getByText(`Card ${i} of 4`)).toBeVisible();
+            await page
+                .getByRole('button', { name: 'Flip Card' })
+                .first()
+                .click();
+            // Exactly "Good": no interval, as nothing schedules the card.
+            await page
+                .getByRole('button', { name: 'Good', exact: true })
+                .click();
+        }
+        await expect(
+            page.getByText("This session wasn't saved.")
+        ).toBeVisible();
+        await scan(page, testInfo, 'guest-results');
+    });
+
     test('signup-birth-date', async ({ page }, testInfo) => {
         await askBirthDate(page);
         await page.goto('/signUp');
@@ -334,9 +363,9 @@ async function scanImportPage(
     await scan(page, testInfo, `import-page-preview${suffix}`, options);
 }
 
-// Scans the list of textbooks, a search for a missing one, a book with
-// a chapter open and ticked, and
-// the check before creating.
+// Scans the list of textbooks, a search for a missing one, a book, one of its
+// chapters, the chapter picker with a chapter open and ticked, and the check
+// before creating.
 async function scanTextbooks(
     page: Page,
     testInfo: TestInfo,
@@ -354,10 +383,18 @@ async function scanTextbooks(
     await scan(page, testInfo, `textbooks${suffix}`, options);
 
     await book.click();
+    await expect(page.getByRole('link', { name: /^Start: 1\./ })).toBeVisible();
+    await scan(page, testInfo, `textbook${suffix}`, options);
+
+    await page.getByRole('link', { name: /^1\. Ducks/ }).click();
+    await expect(page.getByRole('button', { name: 'Study' })).toBeVisible();
+    await scan(page, testInfo, `textbook-chapter${suffix}`, options);
+
+    await page.goto('/textbooks/pond-life-2e/add');
     await page.getByRole('checkbox', { name: /^1\. Ducks/ }).check();
     await page.getByRole('button', { name: 'Preview chapter 1,' }).click();
     await expect(page.getByText('Definition 1a')).toBeVisible();
-    await scan(page, testInfo, `textbook${suffix}`, options);
+    await scan(page, testInfo, `textbook-add${suffix}`, options);
 
     await page.getByRole('button', { name: 'Continue' }).click();
     await expect(

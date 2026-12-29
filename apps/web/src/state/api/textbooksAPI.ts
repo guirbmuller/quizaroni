@@ -10,8 +10,11 @@ import { BASE_API_URL, fetchJson } from './apiClient';
 const CREDENTIALS = { credentials: 'same-origin' } as const;
 
 /** Whether this server offers sets from open textbooks. */
-export const useTextbooksEnabled = (): boolean => {
+export const useTextbooksEnabled = ({
+    enabled = true,
+}: { enabled?: boolean } = {}): boolean => {
     const { data } = useQuery({
+        enabled,
         queryKey: ['textbooks', 'status'],
         queryFn: async () =>
             validate({
@@ -48,8 +51,12 @@ export const useTextbooks = () =>
         retry: false,
     });
 
-export const useTextbook = (slug: string) =>
+export const useTextbook = (
+    slug: string,
+    { enabled = true }: { enabled?: boolean } = {}
+) =>
     useQuery({
+        enabled,
         queryKey: ['textbooks', 'book', slug],
         queryFn: async ({ signal }) =>
             validate({

@@ -13,6 +13,8 @@ The tab you're on above the cards decides which cards you study. On **All** you 
 
 Every mode records how well you knew each card, which feeds [spaced repetition](/guide/spaced-repetition/).
 
+Without an account, you can use every mode except Review Due on [public sets](/guide/explore/#study-a-public-set). Your progress isn't saved, and the flashcard buttons don't show when you'll see a card again.
+
 ## Flashcards
 
 Classic flip cards.
@@ -70,4 +72,4 @@ Select **Save Settings** to keep them.
 
 The results show your score, how many you got right, your accuracy and your time. Accuracy counts only the cards you answered. The results also show how many you skipped. To earn **Perfect Score**, answer every card correctly. Select **Study Again** to go again, or study only the cards you missed. **Back to Set** opens the set's page.
 
-**Review Due** shows how many cards are still to do instead of a score, and a button to study the next ones.
+**Review Due** shows how many cards are still to do instead of a score, and a button to study the next ones. When nothing is left in a [textbook chapter](/guide/textbooks/), **Next: …** opens the next chapter, or **Back to …** opens the book after the last one.
