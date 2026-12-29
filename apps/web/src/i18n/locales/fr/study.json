@@ -132,6 +132,8 @@
         "sessionDone": "Session terminée",
         "cardsStudied_one": "{{count}} carte étudiée",
         "cardsStudied_other": "{{count}} cartes étudiées",
+        "cardsSkipped_one": "{{count}} carte ignorée",
+        "cardsSkipped_other": "{{count}} cartes ignorées",
         "stillToDo": "Il reste : {{cards}}",
         "studyMore": "En étudier {{number}} de plus",
         "backToSet": "Retour à la liste",

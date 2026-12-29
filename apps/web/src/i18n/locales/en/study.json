@@ -159,6 +159,8 @@
         "sessionDone": "Session done",
         "cardsStudied_one": "{{count}} card studied",
         "cardsStudied_other": "{{count}} cards studied",
+        "cardsSkipped_one": "{{count}} card skipped",
+        "cardsSkipped_other": "{{count}} cards skipped",
         "stillToDo": "Still to do: {{cards}}",
         "studyMore": "Study {{number}} more",
         "backToSet": "Back to Set",

@@ -126,6 +126,7 @@
         "newAchievements": "🎉 新しい実績を解除しました！",
         "sessionDone": "セッション終了",
         "cardsStudied_other": "{{count}}枚学習しました",
+        "cardsSkipped_other": "{{count}}枚スキップしました",
         "stillToDo": "残り — {{cards}}",
         "studyMore": "さらに{{number}}枚学習する",
         "backToSet": "学習セットに戻る",

@@ -15,6 +15,7 @@ import { EmojiEvents, CheckCircle, Timer, Whatshot } from '@mui/icons-material';
 import { motion, AnimatePresence } from 'framer-motion';
 import { PASTA_CONFETTI } from 'shared/theme/pasta';
 import { fireConfetti } from 'shared/utilities/confetti';
+import { skippedCardCount } from 'shared/utilities/gamification';
 import type { Studyset, StudySessionResult } from 'shared/types';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -86,8 +87,16 @@ const StudyResults = ({
         return getAchievementById(achievementId)?.icon ?? '🏅';
     };
 
+    const skipped = result ? skippedCardCount(result) : 0;
+
     useEffect(() => {
-        if (open && result && !hideResults && result.accuracy >= 80) {
+        if (
+            open &&
+            result &&
+            !hideResults &&
+            skipped === 0 &&
+            result.accuracy >= 80
+        ) {
             // Trigger confetti for high scores
             fireConfetti({
                 particleCount: 100,
@@ -96,7 +105,7 @@ const StudyResults = ({
                 colors: PASTA_CONFETTI,
             });
         }
-    }, [open, result, hideResults]);
+    }, [open, result, hideResults, skipped]);
 
     if (!result) return null;
 
@@ -182,7 +191,7 @@ const StudyResults = ({
                     <Typography variant="h5" sx={{ fontWeight: 700 }}>
                         {hideResults
                             ? t('results.hiddenTitle')
-                            : reviewLeft
+                            : reviewLeft || skipped > 0
                               ? t('results.sessionDone')
                               : getPerformanceMessage()}
                     </Typography>
@@ -214,6 +223,11 @@ const StudyResults = ({
                                 {getReviewStatus()}
                             </Typography>
                         </Box>
+                    )}
+                    {!hideResults && skipped > 0 && (
+                        <Typography color="text.secondary" textAlign="center">
+                            {t('results.cardsSkipped', { count: skipped })}
+                        </Typography>
                     )}
                     {/* Score Display */}
                     {!hideResults && !reviewLeft && (
@@ -274,9 +288,7 @@ const StudyResults = ({
                                 >
                                     {correctAnswers}/{totalCards}
                                 </Typography>
-                                <Typography
-                                    variant="body2"
-                                >
+                                <Typography variant="body2">
                                     {t('results.correct')}
                                 </Typography>
                             </Box>
@@ -310,9 +322,7 @@ const StudyResults = ({
                                         borderRadius: '0.25rem',
                                     }}
                                 />
-                                <Typography
-                                    variant="body2"
-                                >
+                                <Typography variant="body2">
                                     {t('results.accuracy')}
                                 </Typography>
                             </Box>
@@ -357,7 +367,10 @@ const StudyResults = ({
                                 }}
                             >
                                 <Whatshot
-                                    sx={{ fontSize: '2rem', color: 'error.main' }}
+                                    sx={{
+                                        fontSize: '2rem',
+                                        color: 'error.main',
+                                    }}
                                 />
                                 <Typography
                                     variant="h6"
@@ -365,9 +378,7 @@ const StudyResults = ({
                                 >
                                     {streak}
                                 </Typography>
-                                <Typography
-                                    variant="body2"
-                                >
+                                <Typography variant="body2">
                                     {t('results.bestStreak')}
                                 </Typography>
                             </Box>

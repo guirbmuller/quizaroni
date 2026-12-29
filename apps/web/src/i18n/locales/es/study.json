@@ -159,6 +159,8 @@
         "sessionDone": "Sesión terminada",
         "cardsStudied_one": "{{count}} tarjeta estudiada",
         "cardsStudied_other": "{{count}} tarjetas estudiadas",
+        "cardsSkipped_one": "{{count}} tarjeta omitida",
+        "cardsSkipped_other": "{{count}} tarjetas omitidas",
         "stillToDo": "Te queda: {{cards}}",
         "studyMore": "Estudiar {{number}} más",
         "backToSet": "Volver al Set",
